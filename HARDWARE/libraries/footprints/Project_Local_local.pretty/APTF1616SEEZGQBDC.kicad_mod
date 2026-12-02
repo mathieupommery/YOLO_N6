@@ -1,0 +1,247 @@
+(footprint "Project_Local_local:APTF1616SEEZGQBDC"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "APTF1616SEEZGQBDC")
+	(tags "LED")
+	(property "Reference" "LED1"
+		(at -11.097 -0.013 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "83ceb393-5833-425c-93e8-0032b5e0005d")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "APTF1616LSEEZGKQBKC"
+		(at -11.097 -0.013 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "03547763-a397-42d6-960e-6de594ff27a8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" "https://componentsearchengine.com/Datasheets/1/APTF1616LSEEZGKQBKC.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "39c88d52-1658-4558-bf6f-98320ef6b48d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "Standard LEDs - SMD 1.6x1.6MM LOW CU RGB SMD"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "71dcc197-e792-4a64-8c79-4cf5b9e47215")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Height" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f68eaa70-7b88-4dff-ae5e-b31a1f532b0f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Name" "Kingbright"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "86e0d60a-3ef8-48cb-b153-eac419a97356")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Part_Number" "APTF1616LSEEZGKQBKC"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ac1af5ab-2755-44a9-abaf-9a1279685c0b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Part Number" "604-APTF1616LSEEZGKQ"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c2441d3e-6832-4439-9ef9-8637d329270a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Kingbright/APTF1616LSEEZGKQBKC?qs=ZqXcJfGlKsh%252BpLJNPLW72w%3D%3D"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "00da1b3c-a3ec-47d1-abd5-8d7fc7fa60b1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Part Number" "APTF1616LSEEZGKQBKC"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4b0f03b6-c328-4d55-8694-a1470fa408ee")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Price/Stock" "https://www.arrow.com/en/products/aptf1616lseezgkqbkc/kingbright?region=nac"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6602adba-6796-4f28-a8da-48f8a6ccc706")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(sheetname "/")
+	(sheetfile "N6_V1.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_circle
+		(center 1.775 0.5)
+		(end 1.775 0.6)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "4b39cadc-2140-4381-b98b-3bcdb0c15acc")
+	)
+	(fp_line
+		(start -0.8 -0.8)
+		(end -0.8 0.8)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a8994089-3bb5-4b34-b131-fa09c5fefb86")
+	)
+	(fp_line
+		(start -0.8 0.8)
+		(end 0.8 0.8)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "57325c43-bb7d-4359-a772-9a0b3372528d")
+	)
+	(fp_line
+		(start 0.8 -0.8)
+		(end -0.8 -0.8)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ccb0eb4c-dff9-405d-bbfb-3ed39964e15d")
+	)
+	(fp_line
+		(start 0.8 0.8)
+		(end 0.8 -0.8)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0ea29fe5-a1bf-4a2b-b5da-1d8632ce52e1")
+	)
+	(fp_text user "${REFERENCE}"
+		(at -0.04 -2.24 0)
+		(layer "F.Fab")
+		(uuid "63e19ab3-8368-44b8-8eba-ab48078d6d69")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at 0.875 0.5 90)
+		(size 0.5 0.85)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "26859e46-f3a3-4c64-a158-f8c94434b01c")
+	)
+	(pad "2" smd rect
+		(at -0.875 0.5 90)
+		(size 0.5 0.85)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "d22a5911-cb23-4a0c-a6ad-b45aac4425fb")
+	)
+	(pad "3" smd rect
+		(at -0.875 -0.5 90)
+		(size 0.5 0.85)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "ea584b7b-3d52-49b3-be46-db60b07dc932")
+	)
+	(pad "4" smd rect
+		(at 0.875 -0.5 90)
+		(size 0.5 0.85)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "898a4be2-6127-4939-a42a-2462c9b15e5a")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/APTF1616LSEEZGKQBKC_a439644d59.stp"
+		(offset
+			(xyz 0.05999999776 0 0.1299999933)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+)

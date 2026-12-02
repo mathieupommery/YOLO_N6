@@ -1,0 +1,234 @@
+(footprint "Project_Local_local:SOD4725X110N"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "SOD128")
+	(tags "Diode")
+	(property "Reference" "D3"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "10674937-d30f-4120-bce7-1e4b6dca571c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "PMEG3050EP"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "acb94a0c-575a-4bf6-8539-11c12eeed7d3")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" "http://uk.rs-online.com/web/p/products/1038095"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "250fef07-ba3e-4878-aaec-0f3c1af217cb")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "Schottky barrier diode 30V 5A SOD128 NXP PMEG3050EP, SMT Schottky Schottky Barrier Diode, 30V 5A, 2-Pin SOD-128"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "57b8dfef-6434-4955-aa15-a53facefe0fc")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Height" "1.1"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8500e27d-54a1-46d9-bf69-d00c9a26f494")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Name" "Nexperia"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5206c690-f34a-433d-a74b-48608985ce60")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Part_Number" "PMEG3050EP"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ab5760f1-63d3-456f-8040-e8f4929b4bbe")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Part Number" "771-PMEG3050EP115"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "416a28a9-ab8a-4491-9c08-42c58a75c653")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Nexperia/PMEG3050EP?qs=vHuUswq2%252Bsy8mPgT6IRq2g%3D%3D"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f172a77c-7999-4243-906a-6563879af251")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Part Number" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d4a8d5ff-c842-4473-a803-f99a5870e66c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Price/Stock" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8b57c1f9-1a66-4ae0-a668-2aa33d6a6732")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(sheetname "/Connector/")
+	(sheetfile "Connector.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.875 -1.35)
+		(end 2.875 1.35)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "549bda68-d2c6-4dcc-bcf3-9fbc7105e354")
+	)
+	(fp_line
+		(start -1.9 -1.25)
+		(end 1.9 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7d1864f2-1dfa-4da9-9704-98975d873d1f")
+	)
+	(fp_line
+		(start -1.9 -0.5)
+		(end -1.15 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "e17bfd2c-d08b-4aa8-a2c7-c3caa00edb11")
+	)
+	(fp_line
+		(start -1.9 1.25)
+		(end -1.9 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "d59baaff-05e8-4b69-9520-b95e0782c278")
+	)
+	(fp_line
+		(start 1.9 -1.25)
+		(end 1.9 1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "eef3397d-5f9f-42fb-9683-570767f4eec6")
+	)
+	(fp_line
+		(start 1.9 1.25)
+		(end -1.9 1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "03e1a7e8-201e-4cc4-9f95-8136920116e4")
+	)
+	(pad "1" smd rect
+		(at -2.1 0 90)
+		(size 2 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "59eb982f-597c-4753-909e-4825a9ceca98")
+	)
+	(pad "2" smd rect
+		(at 2.1 0 90)
+		(size 2 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "47a0a346-f41d-4ace-9660-35e563fcdb19")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/PMEG3050EP_4cccb77930.stp"
+		(offset
+			(xyz -1.720000003 6.909999744 -4.709999967)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+)

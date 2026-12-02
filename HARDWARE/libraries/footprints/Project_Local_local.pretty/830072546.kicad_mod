@@ -1,0 +1,289 @@
+(footprint "Project_Local_local:830072546"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "2.0x1.6x0.50mm")
+	(tags "Crystal or Oscillator")
+	(property "Reference" "Y1"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "c23fbbfe-d559-4d14-9102-20e1b3e7be2d")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "830072546"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "366cd78f-68df-4c52-a7c0-3224b3d84f16")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.we-online.com/catalog/datasheet/830072546.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2ddfb98c-3ddb-40cd-a2bb-2e60bc277f93")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "WE-XTAL Quartz Crystal IQXC-42; 2.0 x 1.6mm; 48.0 MHz; Tol = +/-15 ppm; Stab = +/-20 ppm Temp Range: -40 to 85 C; Load Cap = 10 pF;"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "76da3895-7bb2-4744-91c2-820f40e1b38f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Height" "0.5"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1f4958a7-87e6-45c2-8ef5-35abdebfad4e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Name" "Wurth Elektronik"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f07e1c0d-7f9d-4a66-b65c-b941630ac7a7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Part_Number" "830072546"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "dad3b0d4-1794-4932-8776-e6c721c6b294")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Part Number" "710-830072546"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "837e1780-eacf-481c-ae7d-ff0abfd2fc3a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Wurth-Elektronik/830072546?qs=2WXlatMagcEbnFECwIcCsQ%3D%3D"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b7a07375-75e4-45f7-a275-3137f8e9bd1b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Part Number" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "bb9c6b34-e48e-4e89-9086-1b7696ee9ff4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Price/Stock" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f6f29246-ad83-4471-8e1c-be3071f6585a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(sheetname "/")
+	(sheetfile "N6_V1.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.820982 1.226469)
+		(end -0.820982 1.226469)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "662c8485-9adb-44b9-95a0-e1aa10f4cd0d")
+	)
+	(fp_line
+		(start -0.720982 1.226469)
+		(end -0.720982 1.226469)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "dfd89989-2f60-400a-9a0a-0e54e3930690")
+	)
+	(fp_arc
+		(start -0.820982 1.226469)
+		(mid -0.770982 1.176469)
+		(end -0.720982 1.226469)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d967b3be-7c71-447d-a2c1-11f7e7cc49b4")
+	)
+	(fp_arc
+		(start -0.720982 1.226469)
+		(mid -0.770982 1.276469)
+		(end -0.820982 1.226469)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c56d9154-122d-4ffe-9e9c-66fb2f7c7009")
+	)
+	(fp_rect
+		(start -1.225 -1)
+		(end 1.2 1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "aa38159e-a722-456f-b449-790f4cec7279")
+	)
+	(fp_line
+		(start -1 -0.8)
+		(end 1 -0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b91f33a2-263f-4a31-9f01-f20e7479f4bd")
+	)
+	(fp_line
+		(start -1 0.8)
+		(end -1 -0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c27550b8-1be2-49ad-a85b-6812d138cbf5")
+	)
+	(fp_line
+		(start 1 -0.8)
+		(end 1 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7db066c2-ceca-4642-90ac-ea5e930da7d6")
+	)
+	(fp_line
+		(start 1 0.8)
+		(end -1 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "38755ce5-4a7d-4b4b-a563-9c1cb2b6afee")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "d70f6aae-2600-4329-a97a-3759f5846266")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -0.637 0.487 90)
+		(size 0.775 0.875)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "0628d1e7-839a-4299-b574-9edc59ef34e1")
+	)
+	(pad "2" smd rect
+		(at 0.637 0.487 90)
+		(size 0.775 0.875)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "febca9e4-66eb-4ce0-a01c-764a41d431ba")
+	)
+	(pad "3" smd rect
+		(at 0.637 -0.487 90)
+		(size 0.775 0.875)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "ace2ee76-71c0-4486-8519-8dc693539446")
+	)
+	(pad "4" smd rect
+		(at -0.637 -0.487 90)
+		(size 0.775 0.875)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "fe150572-190c-41a9-a3fe-eef488e627e6")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/830072546_6063d29dd8.stp"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

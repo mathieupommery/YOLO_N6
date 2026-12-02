@@ -1,0 +1,141 @@
+(footprint "Project_Local_local:SOD4725X110N"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "SOD128")
+	(tags "Diode")
+	(property "Reference" "D**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "7151c3fa-ae23-4b36-9b50-b7502998a3a2")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "SOD4725X110N"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "4e48cdb6-64d6-46d6-9c2b-a0a850077e12")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0d79a144-972a-4a6d-9486-e4ef0092936c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ca7e517d-4aeb-46f5-a1bc-a644dc7e1b78")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.875 -1.35)
+		(end 2.875 1.35)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "44ba974f-e48a-4394-ad71-11a7a0411f7e")
+	)
+	(fp_line
+		(start -1.9 -1.25)
+		(end 1.9 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "005b8d69-5bc6-4cbc-99ee-58611de1b3b8")
+	)
+	(fp_line
+		(start -1.9 -0.5)
+		(end -1.15 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "cab43ec1-693d-470e-88a5-48109ba628d5")
+	)
+	(fp_line
+		(start -1.9 1.25)
+		(end -1.9 -1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "47716c6a-92e7-49b2-92cd-5b70f1ef5812")
+	)
+	(fp_line
+		(start 1.9 -1.25)
+		(end 1.9 1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "41b828ba-0463-4242-8644-2b03abcb8216")
+	)
+	(fp_line
+		(start 1.9 1.25)
+		(end -1.9 1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b348a9bc-a39f-4fa2-ac74-76f0a9d38e6c")
+	)
+	(pad "1" smd rect
+		(at -2.1 0 90)
+		(size 2 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "c79d80a9-ad13-4c81-9dd3-27d64c956c0a")
+	)
+	(pad "2" smd rect
+		(at 2.1 0 90)
+		(size 2 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "bc79a2d2-8339-41cc-a60b-55098f45ee92")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/PMEG3050EP_4cccb77930.stp"
+		(offset
+			(xyz -1.720000003 6.909999744 -4.709999967)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+)

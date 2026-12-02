@@ -1,0 +1,277 @@
+(footprint "Project_Local_local:NSR05F30NXT5G"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "NSR05F30NXT5G-3")
+	(tags "Schottky Diode")
+	(property "Reference" "D1"
+		(at -0.039 0 180)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "295863ac-d5f8-41b1-9686-c50e13f50c44")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "NSR05F30NXT5G"
+		(at -0.039 0 180)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "cbec4f71-981d-4e5c-8c50-a047561d8302")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NSR05F30.PDF"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f77d4f0b-67f4-40cb-af41-ddda2ca2095a")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "Low Forward Voltage Drop (VF)"
+		(at 0 0 180)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2577347e-6341-4d91-ad08-558f3587171f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Height" "0.31"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f0e8af3f-cadc-4db1-9756-ea87601ab9ce")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Name" "onsemi"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d0da9048-419c-4d48-9020-58b394e795f7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer_Part_Number" "NSR05F30NXT5G"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "cb3e7f63-ae1d-4983-880b-820da130d25e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Part Number" "863-NSR05F30NXT5G"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e2ef9ad6-4989-4ddd-b7a4-66829293e5fe")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/onsemi/NSR05F30NXT5G?qs=Ddzdinyxz%2FkBCezibUxhIA%3D%3D"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7a2ae6d0-3469-4c74-827a-5f822e29ac62")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Part Number" "NSR05F30NXT5G"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "de184426-529a-4af2-a6b8-bc99a585d744")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Arrow Price/Stock" "https://www.arrow.com/en/products/nsr05f30nxt5g/on-semiconductor?utm_currency=USD&region=europe"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b9e54e6e-a4df-4a1e-a73b-c8fe4c8df9ff")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(sheetname "/FLASH_RAM/")
+	(sheetfile "FLASH_RAM.kicad_sch")
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.71 0)
+		(end -0.71 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4691b4a8-314b-4be9-a4c8-06290c8be4d9")
+	)
+	(fp_line
+		(start -0.7 0)
+		(end -0.7 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "1893083a-4e35-4c10-a22a-153d0102f782")
+	)
+	(fp_arc
+		(start -0.71 0)
+		(mid -0.705 -0.005)
+		(end -0.7 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0c759591-e084-4473-821f-0deec653fd93")
+	)
+	(fp_arc
+		(start -0.7 0)
+		(mid -0.705 0.005)
+		(end -0.71 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4290e14e-8761-40d9-a13d-91ecc6b7d339")
+	)
+	(fp_rect
+		(start -0.825 -0.5)
+		(end 0.725 0.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "76f5295e-5a3f-43ca-95e6-4ef87cb0c5ec")
+	)
+	(fp_line
+		(start -0.465 -0.3)
+		(end 0.53 -0.3)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "85dd226e-c55a-4cac-9044-448697cbb121")
+	)
+	(fp_line
+		(start -0.465 0.3)
+		(end -0.465 -0.3)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "35bcb5a2-7ccf-4f7c-82b6-8696c3fca596")
+	)
+	(fp_line
+		(start 0.53 -0.3)
+		(end 0.53 0.3)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a0cafa5a-8e5e-435d-8066-b7170362d3c4")
+	)
+	(fp_line
+		(start 0.53 0.3)
+		(end -0.465 0.3)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "fc151768-65f2-4637-a48b-073ce2fcb2e2")
+	)
+	(fp_text user "${REFERENCE}"
+		(at -0.039 0 180)
+		(layer "F.Fab")
+		(uuid "bef34666-c4e3-4e4b-b724-3253ba5c6905")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.254)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -0.333 0)
+		(size 0.47 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "e9476468-060f-4677-858d-288936c5b5ce")
+	)
+	(pad "2" smd rect
+		(at 0.333 0 90)
+		(size 0.6 0.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "40ed111b-1730-42a3-8eba-a43f1a29a617")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/NSR05F30NXT5G_c45d49a081.stp"
+		(offset
+			(xyz 0.02999999888 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+)
