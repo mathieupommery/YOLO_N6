@@ -39,11 +39,12 @@ _estack = ORIGIN(RAM) + LENGTH(RAM); /* end of "RAM" Ram type memory */
 _sstack = _estack - _Min_Stack_Size;
 
 _Min_Heap_Size = 0x200; /* required amount of heap */
-_Min_Stack_Size = 0x800; /* required amount of stack */
+_Min_Stack_Size = 0x4000; /* required amount of stack */
 
 /* Memories definition */
 MEMORY
 {
+  VIDEO  (rw)     : ORIGIN = 0x34200000, LENGTH = 448K
   ROM    (xrw)    : ORIGIN = 0x34180400,   LENGTH = 255K
   RAM    (xrw)    : ORIGIN = 0x341C0000,   LENGTH = 256K
 }
@@ -51,6 +52,8 @@ MEMORY
 /* Sections */
 SECTIONS
 {
+  .camera_buffers (NOLOAD) : ALIGN(32) { *(.camera_buffers*) } >VIDEO
+
   /* The startup code into "ROM" Rom type memory */
   .isr_vector :
   {

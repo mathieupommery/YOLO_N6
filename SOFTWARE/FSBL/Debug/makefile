@@ -9,6 +9,11 @@ RM := rm -rf
 
 # All of the sources participating in the build are defined here
 -include sources.mk
+-include USBX/App/subdir.mk
+-include Middlewares/ST/usbx/UX\ Device\ CoreStack/subdir.mk
+-include Middlewares/ST/usbx/UX\ Device\ Class\ VIDEO/subdir.mk
+-include Middlewares/ST/usbx/Core\ System/subdir.mk
+-include Middlewares/ST/usbx/subdir.mk
 -include Middlewares/ST/STM32_ExtMem_Manager/subdir.mk
 -include Drivers/STM32N6xx_HAL_Driver/subdir.mk
 -include Core/Startup/subdir.mk
@@ -64,8 +69,8 @@ all: main-build
 main-build: SOFTWARE_FSBL.elf secondary-outputs
 
 # Tool invocations
-SOFTWARE_FSBL.elf SOFTWARE_FSBL.map: $(OBJS) $(USER_OBJS) C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\FSBL\STM32N657I0HXQ_AXISRAM2_fsbl.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "SOFTWARE_FSBL.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\FSBL\STM32N657I0HXQ_AXISRAM2_fsbl.ld" --specs=nosys.specs -Wl,-Map="SOFTWARE_FSBL.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+SOFTWARE_FSBL.elf SOFTWARE_FSBL.map: $(OBJS) $(USER_OBJS) C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\FSBL\webcam_ram.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "SOFTWARE_FSBL.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\FSBL\webcam_ram.ld" --specs=nosys.specs -Wl,-Map="SOFTWARE_FSBL.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

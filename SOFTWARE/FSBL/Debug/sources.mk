@@ -27,4 +27,9 @@ Core/Src \
 Core/Startup \
 Drivers/STM32N6xx_HAL_Driver \
 Middlewares/ST/STM32_ExtMem_Manager \
+Middlewares/ST/usbx/Core\ System \
+Middlewares/ST/usbx/UX\ Device\ Class\ VIDEO \
+Middlewares/ST/usbx/UX\ Device\ CoreStack \
+Middlewares/ST/usbx \
+USBX/App \
 
