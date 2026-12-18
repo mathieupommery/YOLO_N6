@@ -1,5 +1,0 @@
-../Core/Src/webcam_descriptors.c:42:10:WebcamUSB_Get_Device_Framework_Speed	2
-../Core/Src/webcam_descriptors.c:44:10:WebcamUSB_Get_String_Framework	1
-../Core/Src/webcam_descriptors.c:45:10:WebcamUSB_Get_Language_Id_Framework	1
-../Core/Src/webcam_descriptors.c:46:10:WebcamUSB_Get_Interface_Number	1
-../Core/Src/webcam_descriptors.c:47:10:WebcamUSB_Get_Configuration_Number	1

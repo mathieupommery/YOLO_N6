@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>SOFTWARE</name>
+	<name>SOFTWARE_N6_AI_APP</name>
 	<comment></comment>
 	<projects>
 	</projects>
@@ -13,6 +13,7 @@
 		<nature>com.st.stm32cube.ide.mcu.MCUCubeProjectNature</nature>
 		<nature>com.st.stm32cube.ide.mcu.MCURootPythonProjectNature</nature>
 		<nature>com.st.stm32cube.ide.mcu.MCUFsblEnabledProjectNature</nature>
+		<nature>com.st.stm32cube.ide.mcu.MCUAppliPythonEnabledProjectNature</nature>
 		<nature>com.st.stm32cube.ide.mcu.MCUExtMemLoaderEnabledProjectNature</nature>
 		<nature>com.st.stm32cube.ide.mcu.MCUSingleCpuProjectNature</nature>
 	</natures>

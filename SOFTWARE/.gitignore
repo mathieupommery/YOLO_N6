@@ -1,0 +1,8 @@
+/*/Debug/
+/*/Release/
+/Flash_YOLO/
+/.ai/
+/.metadata/
+*.log
+*.bak
+*.tmp

@@ -1,9 +1,7 @@
-../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:1407:22:LL_AHB4_GRP1_EnableClock	1
-../Core/Src/main.c:78:5:main	0
-../Core/Src/main.c:137:6:SystemClock_Config	9
-../Core/Src/main.c:253:13:MX_DCMIPP_Init	5
-../Core/Src/main.c:308:13:MX_I2C3_Init	4
-../Core/Src/main.c:356:13:MX_USB1_OTG_HS_PCD_Init	2
-../Core/Src/main.c:391:13:MX_XSPI1_Init	3
-../Core/Src/main.c:442:13:MX_GPIO_Init	1
-../Core/Src/main.c:507:6:Error_Handler	1
+../Core/Src/../../../boot_led.h:14:46:Led_Error	3
+../Core/Src/main.c:134:6:SystemClock_Config	8
+../Core/Src/main.c:258:6:PeriphCommonClock_Config	1
+../Core/Src/main.c:76:5:main	3
+../Core/Src/main.c:433:10:BOOT_GetApplicationSize	12
+../Core/Src/main.c:462:10:BOOT_GetApplicationVectorTable	7
+../Core/Src/main.c:498:6:Error_Handler	0

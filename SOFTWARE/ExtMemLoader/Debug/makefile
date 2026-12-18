@@ -35,26 +35,26 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := SOFTWARE_ExtMemLoader
+BUILD_ARTIFACT_NAME := SOFTWARE_N6_AI_APP_ExtMemLoader
 BUILD_ARTIFACT_EXTENSION := elf
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
 
 # Add inputs and outputs from these tool invocations to the build variables 
 EXECUTABLES += \
-SOFTWARE_ExtMemLoader.elf \
+SOFTWARE_N6_AI_APP_ExtMemLoader.elf \
 
 MAP_FILES += \
-SOFTWARE_ExtMemLoader.map \
+SOFTWARE_N6_AI_APP_ExtMemLoader.map \
 
 SIZE_OUTPUT += \
 default.size.stdout \
 
 OBJDUMP_LIST += \
-SOFTWARE_ExtMemLoader.list \
+SOFTWARE_N6_AI_APP_ExtMemLoader.list \
 
 OBJCOPY_BIN += \
-SOFTWARE_ExtMemLoader.bin \
+SOFTWARE_N6_AI_APP_ExtMemLoader.bin \
 
 
 # All Target
@@ -62,11 +62,11 @@ all:
 	+@$(MAKE) --no-print-directory main-build && $(MAKE) --no-print-directory post-build
 
 # Main-build Target
-main-build: SOFTWARE_ExtMemLoader.elf secondary-outputs
+main-build: SOFTWARE_N6_AI_APP_ExtMemLoader.elf secondary-outputs
 
 # Tool invocations
-SOFTWARE_ExtMemLoader.elf SOFTWARE_ExtMemLoader.map: $(OBJS) $(USER_OBJS) C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\ExtMemLoader\STM32N657I0HXQ_extmemloader_default.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "SOFTWARE_ExtMemLoader.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\ExtMemLoader\STM32N657I0HXQ_extmemloader_default.ld" --specs=nosys.specs -Wl,-Map="SOFTWARE_ExtMemLoader.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+SOFTWARE_N6_AI_APP_ExtMemLoader.elf SOFTWARE_N6_AI_APP_ExtMemLoader.map: $(OBJS) $(USER_OBJS) C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\ExtMemLoader\STM32N657I0HXQ_extmemloader_default.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "SOFTWARE_N6_AI_APP_ExtMemLoader.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"C:\Users\mathi\Documents\GitHub\YOLO_N6\SOFTWARE\ExtMemLoader\STM32N657I0HXQ_extmemloader_default.ld" --specs=nosys.specs -Wl,-Map="SOFTWARE_N6_AI_APP_ExtMemLoader.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
@@ -75,23 +75,23 @@ default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-SOFTWARE_ExtMemLoader.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "SOFTWARE_ExtMemLoader.list"
+SOFTWARE_N6_AI_APP_ExtMemLoader.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "SOFTWARE_N6_AI_APP_ExtMemLoader.list"
 	@echo 'Finished building: $@'
 	@echo ' '
 
-SOFTWARE_ExtMemLoader.bin: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objcopy  -O binary $(EXECUTABLES) "SOFTWARE_ExtMemLoader.bin"
+SOFTWARE_N6_AI_APP_ExtMemLoader.bin: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objcopy  -O binary $(EXECUTABLES) "SOFTWARE_N6_AI_APP_ExtMemLoader.bin"
 	@echo 'Finished building: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) SOFTWARE_ExtMemLoader.bin SOFTWARE_ExtMemLoader.elf SOFTWARE_ExtMemLoader.list SOFTWARE_ExtMemLoader.map default.size.stdout
+	-$(RM) SOFTWARE_N6_AI_APP_ExtMemLoader.bin SOFTWARE_N6_AI_APP_ExtMemLoader.elf SOFTWARE_N6_AI_APP_ExtMemLoader.list SOFTWARE_N6_AI_APP_ExtMemLoader.map default.size.stdout
 	-@echo ' '
 
 post-build:
-	bash "../postbuild.sh" "C:\ST\STM32CubeIDE_2.1.1\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.400.202601091506\tools\bin/ExternalLoader"
+	powershell.exe -NoProfile -ExecutionPolicy Bypass -File "../../Prepare-YOLO.ps1" -Part ExtMemLoader -Configuration Debug & bash "../postbuild.sh" "C:\ST\STM32CubeIDE_2.1.1\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.400.202601091506\tools\bin/ExternalLoader"
 	-@echo ' '
 
 secondary-outputs: $(SIZE_OUTPUT) $(OBJDUMP_LIST) $(OBJCOPY_BIN)

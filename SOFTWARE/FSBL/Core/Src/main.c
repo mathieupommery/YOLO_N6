@@ -1,29 +1,33 @@
 /* USER CODE BEGIN Header */
 /**
- ******************************************************************************
- * @file           : main.c
- * @brief          : Main program body
- ******************************************************************************
- * @attention
- *
- * Copyright (c) 2026 STMicroelectronics.
- * All rights reserved.
- *
- * This software is licensed under terms that can be found in the LICENSE file
- * in the root directory of this software component.
- * If no LICENSE file comes with this software, it is provided AS-IS.
- *
- ******************************************************************************
- */
+  ******************************************************************************
+  * @file           : main.c
+  * @brief          : Main program body
+  ******************************************************************************
+  * @attention
+  *
+  * Copyright (c) 2026 STMicroelectronics.
+  * All rights reserved.
+  *
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
+  *
+  ******************************************************************************
+  */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "extmem_manager.h"
-#include "app_usbx.h"
+#include "hpdma.h"
+#include "xspi.h"
+#include "xspim.h"
+#include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "webcam_app.h"
+#include "../../../boot_led.h"
+#include "../../../flash_dma.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -40,28 +44,22 @@
 /* USER CODE BEGIN PM */
 
 /* USER CODE END PM */
+extern DMA_HandleTypeDef handle_HPDMA1_Channel12 ;
+extern DMA_HandleTypeDef handle_HPDMA1_Channel13 ;
 
 /* Private variables ---------------------------------------------------------*/
 
-DCMIPP_HandleTypeDef hdcmipp;
-
-I2C_HandleTypeDef hi2c3;
-
-PCD_HandleTypeDef hpcd_USB_OTG_HS1;
-
-XSPI_HandleTypeDef hxspi1;
-
 /* USER CODE BEGIN PV */
-
+/* 1 horloges, 2 périphériques, 3 LRUN, 4 validation, 5 saut. */
+volatile uint32_t boot_stage;
+volatile uint32_t boot_error;
+volatile uint32_t boot_dma_bytes, boot_dma_error;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
-static void MX_GPIO_Init(void);
-static void MX_XSPI1_Init(void);
-static void MX_USB1_OTG_HS_PCD_Init(void);
-static void MX_I2C3_Init(void);
-static void MX_DCMIPP_Init(void);
+void PeriphCommonClock_Config(void);
+static void SystemIsolation_Config(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -79,37 +77,35 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-#if WEBCAM_FSBL_APP
-  /* Never returns: CubeMX's external-memory boot path below remains inactive. */
-  Webcam_AppRun(SystemClock_Config, MX_GPIO_Init, MX_I2C3_Init,
-                MX_DCMIPP_Init, MX_USB1_OTG_HS_PCD_Init);
-#endif
+
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
+  boot_stage = 1;
   /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
 
-  /* USER CODE BEGIN SysInit */
+  /* Configure the peripherals common clocks */
+  PeriphCommonClock_Config();
 
+  /* USER CODE BEGIN SysInit */
+  boot_stage = 2;
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_HPDMA1_Init();
   MX_XSPI1_Init();
-  MX_USBX_Init();
-  MX_USB1_OTG_HS_PCD_Init();
-  MX_I2C3_Init();
-  MX_DCMIPP_Init();
+  SystemIsolation_Config();
   MX_EXTMEM_MANAGER_Init();
   /* USER CODE BEGIN 2 */
-
+  boot_stage = 3;
+  HAL_Delay(350); /* Rendre le jaune visible même si la copie est rapide. */
   /* USER CODE END 2 */
 
   /* Launch the application */
@@ -127,6 +123,7 @@ int main(void)
   }
   /* USER CODE END 3 */
 }
+
 /* USER CODE BEGIN CLK 1 */
 /* USER CODE END CLK 1 */
 
@@ -148,7 +145,7 @@ void SystemClock_Config(void)
 
   /** Configure the main internal regulator output voltage
   */
-  if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1) != HAL_OK)
+  if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE0) != HAL_OK)
   {
     Error_Handler();
   }
@@ -166,6 +163,9 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
+
+  /* Wait HSE stabilization time before its selection as PLL source. */
+  HAL_Delay(HSE_STARTUP_TIMEOUT);
 
   /** Get current CPU/System buses clocks configuration and if necessary switch
  to intermediate HSI clock to ensure target clock can be set
@@ -190,24 +190,30 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
   RCC_OscInitStruct.PLL1.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL1.PLLSource = RCC_PLLSOURCE_HSI;
-  RCC_OscInitStruct.PLL1.PLLM = 1;
+  RCC_OscInitStruct.PLL1.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL1.PLLM = 3;
   RCC_OscInitStruct.PLL1.PLLN = 50;
   RCC_OscInitStruct.PLL1.PLLFractional = 0;
-  RCC_OscInitStruct.PLL1.PLLP1 = 4;
+  RCC_OscInitStruct.PLL1.PLLP1 = 1;
   RCC_OscInitStruct.PLL1.PLLP2 = 1;
   RCC_OscInitStruct.PLL2.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL2.PLLSource = RCC_PLLSOURCE_HSI;
-  RCC_OscInitStruct.PLL2.PLLM = 4;
+  RCC_OscInitStruct.PLL2.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL2.PLLM = 1;
   RCC_OscInitStruct.PLL2.PLLN = 50;
   RCC_OscInitStruct.PLL2.PLLFractional = 0;
-  RCC_OscInitStruct.PLL2.PLLP1 = 2;
-  RCC_OscInitStruct.PLL2.PLLP2 = 1;
-  RCC_OscInitStruct.PLL3.PLLState = RCC_PLL_NONE;
+  RCC_OscInitStruct.PLL2.PLLP1 = 1;
+  RCC_OscInitStruct.PLL2.PLLP2 = 2;
+  RCC_OscInitStruct.PLL3.PLLState = RCC_PLL_ON;
+  RCC_OscInitStruct.PLL3.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL3.PLLM = 6;
+  RCC_OscInitStruct.PLL3.PLLN = 125;
+  RCC_OscInitStruct.PLL3.PLLFractional = 0;
+  RCC_OscInitStruct.PLL3.PLLP1 = 1;
+  RCC_OscInitStruct.PLL3.PLLP2 = 1;
   RCC_OscInitStruct.PLL4.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL4.PLLSource = RCC_PLLSOURCE_HSI;
-  RCC_OscInitStruct.PLL4.PLLM = 1;
-  RCC_OscInitStruct.PLL4.PLLN = 25;
+  RCC_OscInitStruct.PLL4.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL4.PLLM = 3;
+  RCC_OscInitStruct.PLL4.PLLN = 50;
   RCC_OscInitStruct.PLL4.PLLFractional = 0;
   RCC_OscInitStruct.PLL4.PLLP1 = 1;
   RCC_OscInitStruct.PLL4.PLLP2 = 1;
@@ -231,13 +237,13 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV1;
   RCC_ClkInitStruct.APB5CLKDivider = RCC_APB5_DIV1;
   RCC_ClkInitStruct.IC1Selection.ClockSelection = RCC_ICCLKSOURCE_PLL1;
-  RCC_ClkInitStruct.IC1Selection.ClockDivider = 2;
-  RCC_ClkInitStruct.IC2Selection.ClockSelection = RCC_ICCLKSOURCE_PLL1;
-  RCC_ClkInitStruct.IC2Selection.ClockDivider = 2;
-  RCC_ClkInitStruct.IC6Selection.ClockSelection = RCC_ICCLKSOURCE_PLL2;
+  RCC_ClkInitStruct.IC1Selection.ClockDivider = 1;
+  RCC_ClkInitStruct.IC2Selection.ClockSelection = RCC_ICCLKSOURCE_PLL2;
+  RCC_ClkInitStruct.IC2Selection.ClockDivider = 3;
+  RCC_ClkInitStruct.IC6Selection.ClockSelection = RCC_ICCLKSOURCE_PLL3;
   RCC_ClkInitStruct.IC6Selection.ClockDivider = 1;
   RCC_ClkInitStruct.IC11Selection.ClockSelection = RCC_ICCLKSOURCE_PLL1;
-  RCC_ClkInitStruct.IC11Selection.ClockDivider = 2;
+  RCC_ClkInitStruct.IC11Selection.ClockDivider = 1;
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct) != HAL_OK)
   {
@@ -246,271 +252,253 @@ void SystemClock_Config(void)
 }
 
 /**
-  * @brief DCMIPP Initialization Function
-  * @param None
+  * @brief Peripherals Common Clock Configuration
   * @retval None
   */
-static void MX_DCMIPP_Init(void)
+void PeriphCommonClock_Config(void)
 {
+  RCC_PeriphCLKInitTypeDef PeriphClkInitStruct = {0};
 
-  /* USER CODE BEGIN DCMIPP_Init 0 */
-
-  /* USER CODE END DCMIPP_Init 0 */
-
-  DCMIPP_CSI_PIPE_ConfTypeDef pCSI_PipeConfig = {0};
-  DCMIPP_CSI_ConfTypeDef pCSI_Config = {0};
-  DCMIPP_PipeConfTypeDef pPipeConfig = {0};
-
-  /* USER CODE BEGIN DCMIPP_Init 1 */
-
-  /* USER CODE END DCMIPP_Init 1 */
-  hdcmipp.Instance = DCMIPP;
-  if (HAL_DCMIPP_Init(&hdcmipp) != HAL_OK)
-  {
-    Error_Handler();
-  }
-
-  /** Pipe 1 Config
+  /** Initializes the peripherals clock
   */
-  pCSI_PipeConfig.DataTypeMode = DCMIPP_DTMODE_DTIDA;
-  pCSI_PipeConfig.DataTypeIDA = DCMIPP_DT_RAW10;
-  pCSI_PipeConfig.DataTypeIDB = DCMIPP_DT_YUV420_8;
-  if (HAL_DCMIPP_CSI_PIPE_SetConfig(&hdcmipp, DCMIPP_PIPE1, &pCSI_PipeConfig) != HAL_OK)
+  PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_TIM;
+  PeriphClkInitStruct.TIMPresSelection = RCC_TIMPRES_DIV1;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK)
   {
     Error_Handler();
   }
-  pCSI_Config.PHYBitrate = DCMIPP_CSI_PHY_BT_450;
-  pCSI_Config.DataLaneMapping = DCMIPP_CSI_PHYSICAL_DATA_LANES;
-  pCSI_Config.NumberOfLanes = DCMIPP_CSI_TWO_DATA_LANES;
-  HAL_DCMIPP_CSI_SetConfig(&hdcmipp, &pCSI_Config);
-  pPipeConfig.FrameRate = DCMIPP_FRAME_RATE_ALL;
-  pPipeConfig.PixelPipePitch = 640;
-  pPipeConfig.PixelPackerFormat = DCMIPP_PIXEL_PACKER_FORMAT_YUV422_1;
-  if (HAL_DCMIPP_PIPE_SetConfig(&hdcmipp, DCMIPP_PIPE1, &pPipeConfig) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_DCMIPP_CSI_SetVCConfig(&hdcmipp, 0U, DCMIPP_CSI_DT_BPP10) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN DCMIPP_Init 2 */
-
-  /* USER CODE END DCMIPP_Init 2 */
-
 }
 
 /**
-  * @brief I2C3 Initialization Function
+  * @brief RIF Initialization Function
   * @param None
   * @retval None
   */
-static void MX_I2C3_Init(void)
+  static void SystemIsolation_Config(void)
 {
 
-  /* USER CODE BEGIN I2C3_Init 0 */
+/* USER CODE BEGIN RIF_Init 0 */
 
-  /* USER CODE END I2C3_Init 0 */
+/* USER CODE END RIF_Init 0 */
 
-  /* USER CODE BEGIN I2C3_Init 1 */
+  /* set all required IPs as secure privileged */
+  __HAL_RCC_RIFSC_CLK_ENABLE();
 
-  /* USER CODE END I2C3_Init 1 */
-  hi2c3.Instance = I2C3;
-  hi2c3.Init.Timing = 0x10707DBC;
-  hi2c3.Init.OwnAddress1 = 0;
-  hi2c3.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
-  hi2c3.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
-  hi2c3.Init.OwnAddress2 = 0;
-  hi2c3.Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-  hi2c3.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
-  hi2c3.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
-  if (HAL_I2C_Init(&hi2c3) != HAL_OK)
+  /*RIMC configuration*/
+  RIMC_MasterConfig_t RIMC_master = {0};
+  RIMC_master.MasterCID = RIF_CID_2;
+  RIMC_master.SecPriv = RIF_ATTRIBUTE_SEC | RIF_ATTRIBUTE_PRIV;
+  HAL_RIF_RIMC_ConfigMasterAttributes(RIF_MASTER_INDEX_DCMIPP, &RIMC_master);
+
+  RIMC_master.SecPriv = RIF_ATTRIBUTE_SEC | RIF_ATTRIBUTE_NPRIV;
+  HAL_RIF_RIMC_ConfigMasterAttributes(RIF_MASTER_INDEX_OTG1, &RIMC_master);
+
+  /*RISUP configuration*/
+  HAL_RIF_RISC_SetSlaveSecureAttributes(RIF_RISC_PERIPH_INDEX_OTG1HS , RIF_ATTRIBUTE_SEC | RIF_ATTRIBUTE_PRIV);
+  HAL_RIF_RISC_SetSlaveSecureAttributes(RIF_RISC_PERIPH_INDEX_CSI , RIF_ATTRIBUTE_SEC | RIF_ATTRIBUTE_PRIV);
+  HAL_RIF_RISC_SetSlaveSecureAttributes(RIF_RISC_PERIPH_INDEX_DCMIPP , RIF_ATTRIBUTE_SEC | RIF_ATTRIBUTE_PRIV);
+
+  /* RISAF Config */
+  RISAF_BaseRegionConfig_t risaf_base_config;
+  __HAL_RCC_RISAF_CLK_ENABLE();
+
+  /* USER CODE BEGIN NPU_Clock */
+  HAL_RIF_RISC_SetSlaveSecureAttributes(RIF_RISC_PERIPH_INDEX_NPU, RIF_ATTRIBUTE_SEC | RIF_ATTRIBUTE_NPRIV);
+
+  __HAL_RCC_AXISRAM1_MEM_CLK_ENABLE();
+  __HAL_RCC_RAMCFG_CLK_ENABLE();
+  CLEAR_BIT(RAMCFG_SRAM1_AXI->CR, RAMCFG_CR_SRAMSD);
+  __HAL_RCC_NPU_CLK_ENABLE();
+  __HAL_RCC_NPU_FORCE_RESET();
+  __HAL_RCC_NPU_RELEASE_RESET();
+  RIMC_master.MasterCID = RIF_CID_1;
+  RIMC_master.SecPriv = RIF_ATTRIBUTE_SEC | RIF_ATTRIBUTE_PRIV;
+  HAL_RIF_RIMC_ConfigMasterAttributes(RIF_MASTER_INDEX_NPU, &RIMC_master);
+  /* USER CODE END NPU_Clock */
+
+  __HAL_RCC_AXISRAM3_MEM_CLK_ENABLE();
+  CLEAR_BIT(RAMCFG_SRAM3_AXI->CR, RAMCFG_CR_SRAMSD);
+  __HAL_RCC_AXISRAM4_MEM_CLK_ENABLE();
+  CLEAR_BIT(RAMCFG_SRAM4_AXI->CR, RAMCFG_CR_SRAMSD);
+  __HAL_RCC_AXISRAM5_MEM_CLK_ENABLE();
+  CLEAR_BIT(RAMCFG_SRAM5_AXI->CR, RAMCFG_CR_SRAMSD);
+  __HAL_RCC_AXISRAM6_MEM_CLK_ENABLE();
+  CLEAR_BIT(RAMCFG_SRAM6_AXI->CR, RAMCFG_CR_SRAMSD);
+
+  /* set up base region configuration for NPU_master0*/
+  /* region 1 is secure */
+  risaf_base_config.EndAddress = 0xfffff;
+  risaf_base_config.Filtering = RISAF_FILTER_ENABLE;
+  risaf_base_config.ReadWhitelist = 6;
+  risaf_base_config.WriteWhitelist = 6;
+  risaf_base_config.Secure = RIF_ATTRIBUTE_SEC;
+  risaf_base_config.PrivWhitelist = RIF_CID_NONE;
+  risaf_base_config.StartAddress = 0x0000;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF4, RISAF_REGION_1, &risaf_base_config);
+
+  /* set up base region configuration for NPU_master1*/
+  /* region 1 is secure */
+  risaf_base_config.EndAddress = 0xdffff;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF5, RISAF_REGION_1, &risaf_base_config);
+
+  /* set up base region configuration for CPUAXI_RAM1*/
+  /* region 1 is secure */
+  risaf_base_config.EndAddress = 0xfffff;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF3, RISAF_REGION_1, &risaf_base_config);
+
+  /* set up base region configuration for CPU_master*/
+  /* region 1 is secure */
+  risaf_base_config.EndAddress = 0x1dffff;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF6, RISAF_REGION_1, &risaf_base_config);
+
+  /* set up base region configuration for CPUAXI_RAM0*/
+  /* region 1 is secure */
+  risaf_base_config.EndAddress = 0xfffff;
+  risaf_base_config.ReadWhitelist = 2;
+  risaf_base_config.WriteWhitelist = 2;
+  risaf_base_config.StartAddress = 0x64000;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF2, RISAF_REGION_1, &risaf_base_config);
+
+  /* RIF-Aware IPs Config */
+
+  /* set up HPDMA configuration */
+  /* set HPDMA1 channel 12 used by HPDMA1 */
+  if (HAL_DMA_ConfigChannelAttributes(&handle_HPDMA1_Channel12,DMA_CHANNEL_SEC|DMA_CHANNEL_PRIV|DMA_CHANNEL_SRC_SEC|DMA_CHANNEL_DEST_SEC)!= HAL_OK )
+  {
+    Error_Handler();
+  }
+  /* set HPDMA1 channel 13 used by HPDMA1 */
+  if (HAL_DMA_ConfigChannelAttributes(&handle_HPDMA1_Channel13,DMA_CHANNEL_SEC|DMA_CHANNEL_PRIV|DMA_CHANNEL_SRC_SEC|DMA_CHANNEL_DEST_SEC)!= HAL_OK )
   {
     Error_Handler();
   }
 
-  /** Configure Analogue filter
-  */
-  if (HAL_I2CEx_ConfigAnalogFilter(&hi2c3, I2C_ANALOGFILTER_ENABLE) != HAL_OK)
-  {
-    Error_Handler();
-  }
+  /* set up PWR configuration */
+  HAL_PWR_ConfigAttributes(PWR_ITEM_0,PWR_SEC_NPRIV);
 
-  /** Configure Digital filter
-  */
-  if (HAL_I2CEx_ConfigDigitalFilter(&hi2c3, 0) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN I2C3_Init 2 */
+  /* set up GPIO configuration */
+  HAL_GPIO_ConfigPinAttributes(GPIOA,GPIO_PIN_8,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
+  HAL_GPIO_ConfigPinAttributes(GPIOA,GPIO_PIN_9,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
+  HAL_GPIO_ConfigPinAttributes(GPIOD,GPIO_PIN_3,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
+  HAL_GPIO_ConfigPinAttributes(GPIOD,GPIO_PIN_4,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
+  HAL_GPIO_ConfigPinAttributes(GPIOE,GPIO_PIN_8,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
+  HAL_GPIO_ConfigPinAttributes(GPIOF,GPIO_PIN_14,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
+  HAL_GPIO_ConfigPinAttributes(GPIOF,GPIO_PIN_15,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
 
-  /* USER CODE END I2C3_Init 2 */
+/* USER CODE BEGIN RIF_Init 1 */
+  /* RISAF4/5/6 use bus addresses. CubeMX already configures RISAF2/3 offsets. */
+  RISAF_BaseRegionConfig_t camera_region = {0};
 
-}
+  /* Desactiver les regions avant de modifier leurs limites. */
+  camera_region.Filtering = RISAF_FILTER_DISABLE;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF4, RISAF_REGION_1, &camera_region);
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF5, RISAF_REGION_1, &camera_region);
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF6, RISAF_REGION_1, &camera_region);
 
-/**
-  * @brief USB1_OTG_HS Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_USB1_OTG_HS_PCD_Init(void)
-{
+  /* Zone VIDEO du linker : 1344 Kio a partir de 0x34200000. */
+  camera_region.StartAddress   = 0x34200000U;
+  camera_region.EndAddress     = 0x3434FFFFU;
+  camera_region.ReadWhitelist  = RIF_CID_1 | RIF_CID_2;
+  camera_region.WriteWhitelist = RIF_CID_1 | RIF_CID_2;
+  camera_region.PrivWhitelist  = RIF_CID_NONE;
+  camera_region.Secure         = RIF_ATTRIBUTE_SEC;
+  camera_region.Filtering      = RISAF_FILTER_ENABLE;
 
-  /* USER CODE BEGIN USB1_OTG_HS_Init 0 */
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF4, RISAF_REGION_1, &camera_region);
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF5, RISAF_REGION_1, &camera_region);
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF6, RISAF_REGION_1, &camera_region);
+  /* AI pools are secure CID1 only.  */
+  camera_region.ReadWhitelist = RIF_CID_1;
+  camera_region.WriteWhitelist = RIF_CID_1;
+  camera_region.StartAddress = 0x34064000U;
+  camera_region.EndAddress = 0x340FFFFFU;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF4, RISAF_REGION_2, &camera_region);
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF5, RISAF_REGION_2, &camera_region);
+  camera_region.StartAddress = 0x34350000U;
+  camera_region.EndAddress = 0x343BFFFFU;
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF4, RISAF_REGION_3, &camera_region);
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF5, RISAF_REGION_3, &camera_region);
+  HAL_RIF_RISAF_ConfigBaseRegion(RISAF6, RISAF_REGION_2, &camera_region);
+/* USER CODE END RIF_Init 1 */
+/* USER CODE BEGIN RIF_Init 2 */
 
-  /* USER CODE END USB1_OTG_HS_Init 0 */
+/* USER CODE END RIF_Init 2 */
 
-  /* USER CODE BEGIN USB1_OTG_HS_Init 1 */
-
-  /* USER CODE END USB1_OTG_HS_Init 1 */
-  hpcd_USB_OTG_HS1.Instance = USB1_OTG_HS;
-  hpcd_USB_OTG_HS1.Init.dev_endpoints = 9;
-  hpcd_USB_OTG_HS1.Init.speed = PCD_SPEED_HIGH;
-  hpcd_USB_OTG_HS1.Init.phy_itface = USB_OTG_HS_EMBEDDED_PHY;
-  hpcd_USB_OTG_HS1.Init.Sof_enable = DISABLE;
-  hpcd_USB_OTG_HS1.Init.low_power_enable = DISABLE;
-  hpcd_USB_OTG_HS1.Init.lpm_enable = DISABLE;
-  hpcd_USB_OTG_HS1.Init.use_dedicated_ep1 = DISABLE;
-  hpcd_USB_OTG_HS1.Init.vbus_sensing_enable = DISABLE;
-  hpcd_USB_OTG_HS1.Init.dma_enable = DISABLE;
-  if (HAL_PCD_Init(&hpcd_USB_OTG_HS1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN USB1_OTG_HS_Init 2 */
-
-  /* USER CODE END USB1_OTG_HS_Init 2 */
-
-}
-
-/**
-  * @brief XSPI1 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_XSPI1_Init(void)
-{
-
-  /* USER CODE BEGIN XSPI1_Init 0 */
-
-  /* USER CODE END XSPI1_Init 0 */
-
-  XSPIM_CfgTypeDef sXspiManagerCfg = {0};
-
-  /* USER CODE BEGIN XSPI1_Init 1 */
-
-  /* USER CODE END XSPI1_Init 1 */
-  /* XSPI1 parameter configuration*/
-  hxspi1.Instance = XSPI1;
-  hxspi1.Init.FifoThresholdByte = 1;
-  hxspi1.Init.MemoryMode = HAL_XSPI_SINGLE_MEM;
-  hxspi1.Init.MemoryType = HAL_XSPI_MEMTYPE_MACRONIX;
-  hxspi1.Init.MemorySize = HAL_XSPI_SIZE_1GB;
-  hxspi1.Init.ChipSelectHighTimeCycle = 1;
-  hxspi1.Init.FreeRunningClock = HAL_XSPI_FREERUNCLK_DISABLE;
-  hxspi1.Init.ClockMode = HAL_XSPI_CLOCK_MODE_0;
-  hxspi1.Init.WrapSize = HAL_XSPI_WRAP_NOT_SUPPORTED;
-  hxspi1.Init.ClockPrescaler = 0;
-  hxspi1.Init.SampleShifting = HAL_XSPI_SAMPLE_SHIFT_NONE;
-  hxspi1.Init.DelayHoldQuarterCycle = HAL_XSPI_DHQC_DISABLE;
-  hxspi1.Init.ChipSelectBoundary = HAL_XSPI_BONDARYOF_NONE;
-  hxspi1.Init.MaxTran = 0;
-  hxspi1.Init.Refresh = 0;
-  hxspi1.Init.MemorySelect = HAL_XSPI_CSSEL_NCS1;
-  if (HAL_XSPI_Init(&hxspi1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  sXspiManagerCfg.nCSOverride = HAL_XSPI_CSSEL_OVR_NCS1;
-  sXspiManagerCfg.IOPort = HAL_XSPIM_IOPORT_2;
-  sXspiManagerCfg.Req2AckTime = 1;
-  if (HAL_XSPIM_Config(&hxspi1, &sXspiManagerCfg, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN XSPI1_Init 2 */
-
-  /* USER CODE END XSPI1_Init 2 */
-
-}
-
-/**
-  * @brief GPIO Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_GPIO_Init(void)
-{
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
-  /* USER CODE BEGIN MX_GPIO_Init_1 */
-
-  /* USER CODE END MX_GPIO_Init_1 */
-
-  /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOH_CLK_ENABLE();
-  __HAL_RCC_GPIOD_CLK_ENABLE();
-  __HAL_RCC_GPIOE_CLK_ENABLE();
-  __HAL_RCC_GPION_CLK_ENABLE();
-  __HAL_RCC_GPIOF_CLK_ENABLE();
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_GPIOB_CLK_ENABLE();
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOD, BLUE_Pin|GREEN_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(RED_GPIO_Port, RED_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOF, GPIO_PIN_15, GPIO_PIN_RESET);
-
-  /*Configure GPIO pins : BLUE_Pin GREEN_Pin */
-  GPIO_InitStruct.Pin = BLUE_Pin|GREEN_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : RED_Pin */
-  GPIO_InitStruct.Pin = RED_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(RED_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PF14 */
-  GPIO_InitStruct.Pin = GPIO_PIN_14;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOF, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PF15 */
-  GPIO_InitStruct.Pin = GPIO_PIN_15;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOF, &GPIO_InitStruct);
-
-  /* USER CODE BEGIN MX_GPIO_Init_2 */
-
-  /* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
+/* LRUN calls this weak hook after mapping the flash, before its byte loop.
+ * Copy the complete N6AP image here and return zero remaining bytes to ST.
+ * The existing vector-table hook still checks the SRAM image before jumping. */
+uint32_t BOOT_GetApplicationSize(uint32_t img_addr)
+{
+  if (img_addr != XSPI1_BASE + EXTMEM_LRUN_SOURCE_ADDRESS) {
+    boot_error = 4;
+    Error_Handler();
+    return 0;
+  }
+  const uint32_t *header = (const uint32_t *)img_addr;
+  uint32_t size = header[1];
+  if (header[0] != 0x5041364EU || size < 8U ||
+      size > EXTMEM_LRUN_SOURCE_SIZE - EXTMEM_HEADER_OFFSET) {
+    boot_error = 1;
+    Error_Handler();
+    return 0;
+  }
+  uint32_t bytes = EXTMEM_HEADER_OFFSET + size;
+  if (FlashDMA_Copy((void *)EXTMEM_LRUN_DESTINATION_ADDRESS, header, bytes) != HAL_OK) {
+    boot_dma_error = HAL_DMA_GetError(&handle_HPDMA1_Channel13);
+    boot_error = 5;
+    Error_Handler();
+    return 0;
+  }
+  boot_dma_bytes = bytes;
+  return 0;
+}
 
+/* Point d'extension faible du middleware ST, appelé après la copie LRUN.
+ * En-tête applicatif de test : "N6AP", taille du code, somme des octets.
+ * Ce contrôle détecte une copie incorrecte, sans authentification. */
+uint32_t BOOT_GetApplicationVectorTable(void)
+{
+  boot_stage = 4;
+  const uint32_t *header = (const uint32_t *)EXTMEM_LRUN_DESTINATION_ADDRESS;
+  const uint32_t base = EXTMEM_LRUN_DESTINATION_ADDRESS + EXTMEM_HEADER_OFFSET;
+  const uint32_t *vectors = (const uint32_t *)base;
+  const uint32_t size = header[1];
+  if (header[0] != 0x5041364EU || size < 8U ||
+      size > EXTMEM_LRUN_SOURCE_SIZE - EXTMEM_HEADER_OFFSET) {
+    boot_error = 1;
+    Error_Handler();
+  }
+  uint32_t sum = 0;
+  const uint8_t *data = (const uint8_t *)base;
+  for (uint32_t i=0; i<size; ++i) sum += data[i];
+  if (sum != header[2]) {
+    boot_error = 2;
+    Error_Handler();
+  }
+  /* Pile alignée dans la RAM du linker LRUN et Reset_Handler Thumb. */
+  if (vectors[0] <= 0x34080000U || vectors[0] > 0x34200000U ||
+      (vectors[0] & 7U) || !(vectors[1] & 1U) ||
+      vectors[1] < base || (vectors[1] & ~1U) >= base + size) {
+    boot_error = 3;
+    Error_Handler();
+  }
+  boot_stage = 5;
+  return base;
+}
 /* USER CODE END 4 */
 
 /**
   * @brief  This function is executed in case of error occurrence.
+  * @param None
   * @retval None
   */
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-	/* User can add his own implementation to report the HAL error return state */
-	__disable_irq();
-	while (1) {
-	}
+  Led_Error();
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT

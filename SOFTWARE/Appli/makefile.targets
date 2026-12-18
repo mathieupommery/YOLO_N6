@@ -1,0 +1,5 @@
+# CubeIDE includes this file after defining the binary conversion rule.
+.PHONY: prepare-yolo
+main-build: prepare-yolo
+prepare-yolo: SOFTWARE_N6_AI_APP_Appli.bin
+	@powershell.exe -NoProfile -ExecutionPolicy Bypass -File "../../Prepare-YOLO.ps1" -Configuration "$(notdir $(CURDIR))" -Part Appli

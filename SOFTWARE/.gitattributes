@@ -1,0 +1,4 @@
+*.raw binary
+*.tflite binary
+*.a binary
+*.sh text eol=lf

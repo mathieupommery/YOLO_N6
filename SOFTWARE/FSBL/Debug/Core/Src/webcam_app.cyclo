@@ -1,3 +1,0 @@
-../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:1755:22:LL_AHB5_GRP1_EnableClock	1
-../Core/Src/webcam_app.c:16:6:Webcam_USBPhyPrepare	1
-../Core/Src/webcam_app.c:26:6:Webcam_AppRun	12

@@ -1,0 +1,4 @@
+# CubeMX 6.19 omits the Neural-ART runtime from objects.mk on this project.
+ifeq (,$(findstring NetworkRuntime,$(LIBS) $(USER_OBJS)))
+LIBS += ../../Middlewares/ST/AI/Lib/NetworkRuntime1020_CM55_GCC.a
+endif

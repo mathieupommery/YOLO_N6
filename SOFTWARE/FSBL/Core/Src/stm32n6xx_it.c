@@ -22,7 +22,6 @@
 #include "stm32n6xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "camera_webcam.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -56,8 +55,7 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
-extern DCMIPP_HandleTypeDef hdcmipp;
-extern PCD_HandleTypeDef hpcd_USB_OTG_HS1;
+
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -86,7 +84,7 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
-
+  Error_Handler();
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {
@@ -101,7 +99,7 @@ void HardFault_Handler(void)
 void MemManage_Handler(void)
 {
   /* USER CODE BEGIN MemoryManagement_IRQn 0 */
-
+  Error_Handler();
   /* USER CODE END MemoryManagement_IRQn 0 */
   while (1)
   {
@@ -116,7 +114,7 @@ void MemManage_Handler(void)
 void BusFault_Handler(void)
 {
   /* USER CODE BEGIN BusFault_IRQn 0 */
-
+  Error_Handler();
   /* USER CODE END BusFault_IRQn 0 */
   while (1)
   {
@@ -131,7 +129,7 @@ void BusFault_Handler(void)
 void UsageFault_Handler(void)
 {
   /* USER CODE BEGIN UsageFault_IRQn 0 */
-
+  Error_Handler();
   /* USER CODE END UsageFault_IRQn 0 */
   while (1)
   {
@@ -146,7 +144,7 @@ void UsageFault_Handler(void)
 void SecureFault_Handler(void)
 {
   /* USER CODE BEGIN SecureFault_IRQn 0 */
-
+  Error_Handler();
   /* USER CODE END SecureFault_IRQn 0 */
   while (1)
   {
@@ -214,50 +212,6 @@ void SysTick_Handler(void)
 /* For the available peripheral interrupt handler names,                      */
 /* please refer to the startup file (startup_stm32n6xx.s).                    */
 /******************************************************************************/
-
-/**
-  * @brief This function handles DCMIPP global interrupt.
-  */
-void DCMIPP_IRQHandler(void)
-{
-  /* USER CODE BEGIN DCMIPP_IRQn 0 */
-  Webcam_DCMIPPTraceIRQ();
-
-  /* USER CODE END DCMIPP_IRQn 0 */
-  HAL_DCMIPP_IRQHandler(&hdcmipp);
-  /* USER CODE BEGIN DCMIPP_IRQn 1 */
-
-  /* USER CODE END DCMIPP_IRQn 1 */
-}
-
-/**
-  * @brief This function handles USB1 OTG HS interrupt.
-  */
-void USB1_OTG_HS_IRQHandler(void)
-{
-  /* USER CODE BEGIN USB1_OTG_HS_IRQn 0 */
-
-  /* USER CODE END USB1_OTG_HS_IRQn 0 */
-  HAL_PCD_IRQHandler(&hpcd_USB_OTG_HS1);
-  /* USER CODE BEGIN USB1_OTG_HS_IRQn 1 */
-
-  /* USER CODE END USB1_OTG_HS_IRQn 1 */
-}
-
-/**
-  * @brief This function handles CSI global interrupt.
-  */
-void CSI_IRQHandler(void)
-{
-  /* USER CODE BEGIN CSI_IRQn 0 */
-  Webcam_CSITraceIRQ();
-
-  /* USER CODE END CSI_IRQn 0 */
-  HAL_DCMIPP_CSI_IRQHandler(&hdcmipp);
-  /* USER CODE BEGIN CSI_IRQn 1 */
-
-  /* USER CODE END CSI_IRQn 1 */
-}
 
 /* USER CODE BEGIN 1 */
 

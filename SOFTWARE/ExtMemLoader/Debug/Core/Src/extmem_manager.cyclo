@@ -1,1 +1,7 @@
-../Core/Src/extmem_manager.c:57:6:MX_EXTMEM_MANAGER_Init	1
+../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:3495:22:LL_APB4_GRP2_EnableClock	1
+../Core/Src/extmem_manager.c:52:17:Loader_SpiId	3
+../Core/Src/extmem_manager.c:71:12:Loader_EnsureSpi	5
+../Core/Src/extmem_manager.c:95:12:memory_sectorerase	8
+../Core/Src/extmem_manager.c:117:13:Loader_InitOctal	19
+../Core/Src/extmem_manager.c:151:12:memory_mapmode	5
+../Core/Src/extmem_manager.c:176:6:MX_EXTMEM_MANAGER_Init	1

@@ -1,6 +1,0 @@
-../USBX/App/ux_device_video.c:65:6:USBD_VIDEO_Activate	1
-../USBX/App/ux_device_video.c:80:6:USBD_VIDEO_Deactivate	1
-../USBX/App/ux_device_video.c:97:6:USBD_VIDEO_StreamChange	1
-../USBX/App/ux_device_video.c:114:6:USBD_VIDEO_StreamPayloadDone	1
-../USBX/App/ux_device_video.c:131:6:USBD_VIDEO_StreamRequest	1
-../USBX/App/ux_device_video.c:149:7:USBD_VIDEO_StreamGetMaxPayloadBufferSize	1

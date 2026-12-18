@@ -73,14 +73,11 @@ enum {
 #define EXTMEM_HEADER_OFFSET 0x400
 
 #define EXTMEM_LRUN_SOURCE EXTMEMORY_1
-#define EXTMEM_LRUN_SOURCE_ADDRESS  0x00000000u
-#define EXTMEM_LRUN_SOURCE_SIZE     0x20000u
+#define EXTMEM_LRUN_SOURCE_ADDRESS  0x00080000u
+#define EXTMEM_LRUN_SOURCE_SIZE     0x00040000u
 #define EXTMEM_LRUN_DESTINATION_INTERNAL  1
 #define EXTMEM_LRUN_DESTINATION_ADDRESS 0x34000000u
-
-/* #define EXTMEM_LRUN_TZ_ENABLE_NS */
-#define EXTMEM_LRUN_DESTINATION_ADDRESS_NS 0x24050000u
-#define EXTMEM_LRUN_SOURCE_ADDRESS_NS 0x00180000u
+#define EXTMEMORY_NUMBER 1
 
 /* USER CODE BEGIN EC */
 
@@ -91,9 +88,9 @@ enum {
   * @{
   */
 
-extern EXTMEM_DefinitionTypeDef extmem_list_config[1];
+extern EXTMEM_DefinitionTypeDef extmem_list_config[EXTMEMORY_NUMBER];
 #if defined(EXTMEM_C)
-EXTMEM_DefinitionTypeDef extmem_list_config[1];
+EXTMEM_DefinitionTypeDef extmem_list_config[EXTMEMORY_NUMBER];
 #endif /* EXTMEM_C */
 
 /**

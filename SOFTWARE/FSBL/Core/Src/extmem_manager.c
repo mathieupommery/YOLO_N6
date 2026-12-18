@@ -23,6 +23,7 @@
 #include <string.h>
 
 /* USER CODE BEGIN Includes */
+#include "main.h"
 
 /* USER CODE END Includes */
 
@@ -40,7 +41,14 @@
  * -- Insert your variables declaration here --
  */
 /* USER CODE BEGIN 0 */
-
+/* Capturer le retour du seul appel généré, sans réinitialiser la NOR. */
+volatile int32_t flash_init_status = -100;
+static void InitNorChecked(uint32_t id, uint32_t clock)
+{
+  flash_init_status = EXTMEM_Init(id, clock);
+  if (flash_init_status != EXTMEM_OK) Error_Handler();
+}
+#define EXTMEM_Init InitNorChecked
 /* USER CODE END 0 */
 
 /*
@@ -65,13 +73,13 @@ void MX_EXTMEM_MANAGER_Init(void)
   memset(extmem_list_config, 0x0, sizeof(extmem_list_config));
 
   /* EXTMEMORY_1 */
-  extmem_list_config[0].MemType = EXTMEM_NOR_SFDP;
-  extmem_list_config[0].Handle = (void*)&hxspi1;
-  extmem_list_config[0].ConfigType = EXTMEM_LINK_CONFIG_1LINE;
+  extmem_list_config[EXTMEMORY_1].MemType = EXTMEM_NOR_SFDP;
+  extmem_list_config[EXTMEMORY_1].Handle = (void*)&hxspi1;
+  extmem_list_config[EXTMEMORY_1].ConfigType = EXTMEM_LINK_CONFIG_8LINES;
 
   EXTMEM_Init(EXTMEMORY_1, HAL_RCCEx_GetPeriphCLKFreq(RCC_PERIPHCLK_XSPI1));
 
   /* USER CODE BEGIN MX_EXTMEM_Init_PostTreatment */
-
+#undef EXTMEM_Init
   /* USER CODE END MX_EXTMEM_Init_PostTreatment */
 }

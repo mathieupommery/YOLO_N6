@@ -14,7 +14,7 @@ C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Sr
 C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1506:19:HAL_DMA_GetConfigChannelAttributes	32	static
 C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1553:19:HAL_DMA_SetIsolationAttributes	16	static
 C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1591:19:HAL_DMA_GetIsolationAttributes	24	static
-C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1627:19:HAL_DMA_LockChannelAttributes	24	static
-C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1659:19:HAL_DMA_GetLockChannelAttributes	24	static
-C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1706:13:DMA_SetConfig	24	static
-C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1731:13:DMA_Init	24	static
+C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1626:19:HAL_DMA_LockChannelAttributes	24	static
+C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1658:19:HAL_DMA_GetLockChannelAttributes	24	static
+C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1705:13:DMA_SetConfig	24	static
+C:/Users/mathi/Documents/GitHub/YOLO_N6/SOFTWARE/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c:1730:13:DMA_Init	24	static
