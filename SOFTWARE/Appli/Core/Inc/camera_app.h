@@ -2,7 +2,7 @@
 #define CAMERA_APP_H
 #include "main.h"
 #include "camera_config.h"
-#include "camera_model_st.h"
+#include "neural_model_st.h"
 /* Shared diagnostics retain their debugger names across the module refactor. */
 typedef struct {
   uint32_t samples, avg_us, max_us;

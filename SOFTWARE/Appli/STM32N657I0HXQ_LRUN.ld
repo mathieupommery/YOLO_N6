@@ -39,13 +39,16 @@ _estack = ORIGIN(RAM) + LENGTH(RAM); /* end of "RAM" Ram type memory */
 _sstack = _estack - _Min_Stack_Size;
 
 _Min_Heap_Size = 0x800; /* required amount of heap */
-_Min_Stack_Size = 0x800; /* required amount of stack */
+_Min_Stack_Size = 0x8000; /* required amount of stack */
 
 /* Memories definition */
 MEMORY
 {
   /* Neural-ART reserves AXISRAM1 and AXISRAM6 at fixed addresses.
      The FSBL occupies AXISRAM2 from 0x34180000. */
+  /* AXISRAM1 low 256 KiB are activations, upper 320 KiB hold relocated epochs. */
+  ECRAM (rw)      : ORIGIN = 0x340B0000, LENGTH = 320K
+  MODEL (r)       : ORIGIN = 0x71000000, LENGTH = 112M
   VIDEO  (rw)     : ORIGIN = 0x34200000,   LENGTH = 1344K
   ROM    (xrw)    : ORIGIN = 0x34000400,   LENGTH = 255K
   RAM    (xrw)    : ORIGIN = 0x34100000,   LENGTH = 512K
@@ -82,6 +85,20 @@ SECTIONS
   } >ROM
 
   /* Constant data into "ROM" Rom type memory */
+  /* Keep the Studio array first. The EC program follows in the same flash file. */
+  .model :
+  {
+    __model_start = .;
+    KEEP(*(.rodata._mem_pool_xSPI2_network))
+    *(.rodata._ec_blob_network_*)
+    __model_end = .;
+  } >MODEL
+  ASSERT(_mem_pool_xSPI2_network == ORIGIN(MODEL), "Incorrect XSPI2 weights placement")
+  .epochs (NOLOAD) : ALIGN(64)
+  {
+    *(.bss._ec_blob_network_*)
+  } >ECRAM
+
   .rodata :
   {
     . = ALIGN(4);
@@ -104,7 +121,7 @@ SECTIONS
     . = ALIGN(4);
   } >ROM
 
-  .preinit_array     :
+  .preinit_array (READONLY) :
   {
     . = ALIGN(4);
     PROVIDE_HIDDEN (__preinit_array_start = .);
@@ -113,7 +130,7 @@ SECTIONS
     . = ALIGN(4);
   } >ROM
 
-  .init_array :
+  .init_array (READONLY) :
   {
     . = ALIGN(4);
     PROVIDE_HIDDEN (__init_array_start = .);
@@ -123,7 +140,7 @@ SECTIONS
     . = ALIGN(4);
   } >ROM
 
-  .fini_array :
+  .fini_array (READONLY) :
   {
     . = ALIGN(4);
     PROVIDE_HIDDEN (__fini_array_start = .);

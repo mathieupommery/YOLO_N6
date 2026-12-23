@@ -1,5 +1,22 @@
-# CubeIDE includes this file after defining the binary conversion rule.
+# Emit separate images so objcopy never fills the gap from SRAM to XSPI2.
 .PHONY: prepare-yolo
 main-build: prepare-yolo
-prepare-yolo: SOFTWARE_N6_AI_APP_Appli.bin
+prepare-yolo: SOFTWARE_Appli.elf
+	arm-none-eabi-objcopy -O binary -R .model "$<" SOFTWARE_Appli.bin
+	arm-none-eabi-objcopy -O binary -j .model "$<" network_flash.bin
 	@powershell.exe -NoProfile -ExecutionPolicy Bypass -File "../../Prepare-YOLO.ps1" -Configuration "$(notdir $(CURDIR))" -Part Appli
+
+# Keep these rules after the main CubeIDE target so "make" still builds all.
+ifneq ($(strip $(NPU_OBJS)),)
+$(NPU_OBJS): npu_%.o: $(AI_ROOT)/Npu/%.c AI/App/subdir.mk ../makefile.defs ../makefile.targets
+	arm-none-eabi-gcc $(NPU_FLAGS) -MMD -MP -c "$<" -o "$@"
+ifneq ($(MAKECMDGOALS),clean)
+-include $(NPU_OBJS:.o=.d)
+endif
+endif
+
+.PHONY: clean-npu
+clean: clean-npu
+clean-npu:
+	-$(RM) $(addprefix npu_,$(addsuffix .o,$(NPU_MODULES))) $(addprefix npu_,$(addsuffix .d,$(NPU_MODULES))) network_flash.bin SOFTWARE_Appli.bin
+

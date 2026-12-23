@@ -4,9 +4,9 @@ Le point d’entrée pour suivre une image est [Camera_AppTask](Appli/Core/Src/c
 
 ## Construire et programmer
 
-Importer le dossier contenant le .ioc dans CubeIDE avec la recherche des projets imbriqués. Le projet parent contient FSBL, Appli et ExtMemLoader. La copie du Bureau et celle du dépôt ont les mêmes noms Eclipse. Utiliser un workspace séparé pour éviter de modifier la mauvaise copie. Après une régénération, vérifier le linker LRUN, les appels post-build et les attributs RIF.
+Importer le dossier contenant le .ioc dans CubeIDE avec la recherche des projets imbriqués. Le projet parent contient FSBL, Appli et ExtMemLoader. Ouvrir SOFTWARE.ioc directement dans le dossier SOFTWARE. Le nom CubeMX est SOFTWARE et son dossier parent est YOLO_N6. Les projets CubeIDE sont SOFTWARE, SOFTWARE_FSBL, SOFTWARE_Appli et SOFTWARE_ExtMemLoader. Après une régénération, vérifier le linker LRUN, les appels post-build et les attributs RIF.
 
-- **SOFTWARE_N6_AI_APP.ioc** conserve les réglages CubeMX. Les fichiers .project, .cproject, .settings et .mxproject décrivent les cibles, les liens vers les pilotes et les options de génération.
+- **SOFTWARE.ioc** conserve les réglages CubeMX. Les fichiers .project, .cproject, .settings et .mxproject décrivent les cibles, les liens vers les pilotes et les options de génération.
 - **Model/** contient le modèle ST YOLO LC mono-classe quantifié et sa licence. **network_atonbuf.AXISRAM6.raw** est l’image binaire du pool généré, incluant la place éventuelle des activations. Ne pas flasher le fichier TFLite brut.
 - **Appli/makefile.defs** ajoute la bibliothèque Neural-ART si CubeIDE ne l’a pas inscrite. **Appli/makefile.targets** et **FSBL/makefile.targets** lancent [Prepare-YOLO.ps1](Prepare-YOLO.ps1) sur le binaire de chaque cible. Le post-build du loader appelle le même script avec -Part ExtMemLoader.
 - **Prepare-YOLO.ps1** valide la pile et le vecteur de reset avec Read-Payload. Le script appelle STM32 SigningTool avec -nk et un en-tête 2.3 pour le FSBL, construit l’en-tête local N6AP et copie le pool du modèle. La somme des octets détecte des erreurs accidentelles. Elle ne constitue pas une authentification.
@@ -14,9 +14,11 @@ Importer le dossier contenant le .ioc dans CubeIDE avec la recherche des projets
 
 | Image | Adresse de programmation | Destination au démarrage |
 |---|---|---|
-| FSBL-90000000.bin | 0x90000000 | La BootROM charge le FSBL à 0x34180000. Vecteurs à 0x34180400. |
-| Appli-90080000.bin | 0x90080000 | Le FSBL copie N6AP et le code à 0x34000000. Vecteurs à 0x34000400. |
-| YOLO-90100000.bin | 0x90100000 | L’application copie 442 576 octets à 0x34350000 dans AXISRAM6. |
+| FSBL-70000000.bin | 0x70000000 | La BootROM charge le FSBL à 0x34180000. Vecteurs à 0x34180400. |
+| Appli-70080000.bin | 0x70080000 | Le FSBL copie N6AP et le code à 0x34000000. Vecteurs à 0x34000400. |
+| YOLO-70100000.bin | 0x70100000 | L’application copie 442 576 octets à 0x34350000 dans AXISRAM6. |
+
+Ces adresses correspondent au loader XSPI2 sur XSPIM P2, PN1 (NCS1). La BootROM lit toujours le FSBL au début de la même puce. Le changement de contrôleur conserve les offsets physiques 0, 0x80000 et 0x100000. Vérifier la base 0x70000000 dans CubeProgrammer avant toute programmation et ignorer les anciens fichiers 9xxxxxxx.
 
 Le format N6AP réserve 1 024 octets avant le code. Les cinq premiers mots de 32 bits contiennent le marqueur 0x5041364E, la taille du code, sa somme, la taille du modèle et sa somme. Un changement de modèle implique de régénérer le réseau, le pool, les constantes et les deux images application et modèle ensemble.
 
@@ -26,13 +28,13 @@ Le format N6AP réserve 1 024 octets avant le code. Les cinq premiers mots de 32
 |---|---|
 | Core/Startup/startup_stm32n657i0hxq_fsbl.s | Reset_Handler exécute la séquence de démarrage, initialise les sections C et appelle main. La table de vecteurs associe les exceptions aux gestionnaires. |
 | Core/Src/system_stm32n6xx_fsbl.c | SystemInit prépare le cœur et les vecteurs. SystemCoreClockUpdate recalcule la fréquence CPU à partir de RCC. |
-| [Core/Src/main.c](FSBL/Core/Src/main.c) | main appelle HAL_Init, SystemClock_Config, MX_GPIO_Init, MX_HPDMA1_Init, MX_XSPI1_Init, SystemIsolation_Config et MX_EXTMEM_MANAGER_Init. Après 350 ms de délai volontaire il appelle BOOT_Application. |
+| [Core/Src/main.c](FSBL/Core/Src/main.c) | main appelle HAL_Init, SystemClock_Config, MX_GPIO_Init, MX_HPDMA1_Init, MX_XSPI2_Init, SystemIsolation_Config et MX_EXTMEM_MANAGER_Init. Après 350 ms de délai volontaire il appelle BOOT_Application. |
 | main.c | SystemClock_Config règle le SMPS, le niveau de tension 0, les oscillateurs, les PLL et les diviseurs. SystemIsolation_Config active les banques de SRAM et le NPU, configure RIMU, RISUP, RISAF et les canaux DMA. Le DCMIPP et OTG1 sont CID2. Les copies DMA et le NPU utilisent CID1. |
 | main.c | BOOT_GetApplicationSize remplace le point d’extension faible de ST. Il valide l’adresse mappée, le marqueur et la taille, copie le code et son en-tête par HPDMA13 puis renvoie zéro octet restant pour éviter la boucle de copie CPU. Ce comportement dépend de la version de stm32_boot_lrun.c. |
 | main.c | BOOT_GetApplicationVectorTable valide à nouveau le contenu en SRAM, sa somme, la pile et l’adresse Thumb du Reset_Handler. Il renvoie 0x34000400. Error_Handler appelle Led_Error. assert_failed est le crochet optionnel des assertions HAL. |
 | gpio.c | MX_GPIO_Init configure les sorties de la LED. La version copiée écrit initialement les trois sorties à zéro. Avec une anode commune, les trois couleurs sont donc actives. Le commentaire évoquant le jaune ne suffit pas à sélectionner cette couleur. |
 | hpdma.c | MX_HPDMA1_Init configure notamment le canal 13 de copie mémoire et le canal 12 de la caméra. Le nombre de répétitions est rechargé pour chaque transfert. |
-| xspi.c et xspim.c | MX_XSPI1_Init configure la Macronix et le routage via HAL_XSPIM_Config. Le noyau est à 200 MHz, le prescaler initial à 7, soit 25 MHz, et CS reste haut 4 cycles. HAL_XSPI_MspInit et HAL_XSPI_MspDeInit gèrent les broches et horloges. MX_XSPIM_Init est vide ici. |
+| xspi.c et xspim.c | MX_XSPI2_Init configure la Macronix et le routage via HAL_XSPIM_Config. Le noyau est à 200 MHz, le prescaler initial à 7, soit 25 MHz, et CS reste haut 4 cycles. HAL_XSPI_MspInit et HAL_XSPI_MspDeInit gèrent les broches et horloges. MX_XSPIM_Init est vide ici. |
 | extmem_manager.c et stm32_extmem_conf.h | MX_EXTMEM_MANAGER_Init renseigne le descripteur NOR SFDP sur huit lignes. InitNorChecked conserve le résultat de l’unique EXTMEM_Init dans flash_init_status. Le fichier de configuration fixe l’offset LRUN à 0x80000 et l’espace maximal à 256 Kio. |
 | [Middleware LRUN](Middlewares/ST/STM32_ExtMem_Manager/boot/stm32_boot_lrun.c) | BOOT_Application enchaîne MapMemory, CopyApplication puis JumpToApplication. Le dernier suspend le tick, règle VTOR et MSP, puis saute dans le code de l’application. |
 | STM32N657I0HXQ_AXISRAM2_fsbl.ld | Le linker place le code à 0x34180400 et la RAM du FSBL à 0x341C0000. Le fichier .launch sélectionne le FSBL en debug. |
@@ -86,9 +88,9 @@ Les deux images RGB occupent 393 216 octets et les deux images YUY2 409 600 octe
 ### Inférence et décodage
 
 - [camera_yolo.c](Appli/Core/Src/camera_yolo.c) orchestre les états. Camera_YOLO_Init initialise le modèle et récupère son entrée. Camera_YOLO_Begin lance la copie ou termine immédiatement en prévisualisation. Camera_YOLO_Task passe de COPYING à BEGIN_INFERENCE puis INFERENCE et DONE. Une copie dépassée devient DROPPED. Camera_YOLO_Dropped, Camera_YOLO_Done et Camera_YOLO_Failed interrogent ces états. Camera_YOLO_Input et Camera_YOLO_Result retournent les pointeurs. Camera_YOLO_Release remet la machine au repos.
-- [camera_model_st.c](Appli/Core/Src/camera_model_st.c) adapte le réseau ST. Camera_Model_ST_Init vérifie la taille du modèle, copie le pool avec le canal 13, recalcule la somme puis initialise LL_ATON. Camera_Model_ST_Input retourne le tampon attendu. Camera_Model_ST_Begin vérifie son adresse et lance le chronométrage. Camera_Model_ST_Poll avance le moteur par bloc d’exécution, surveille le délai d’une seconde, décode la sortie et réarme le réseau. camera_model_st.h définit CameraAIStatus, CameraDetection et CameraAIResult.
+- [neural_model_st.c](Appli/Core/Src/neural_model_st.c) vérifie le modèle en flash, initialise LL_ATON, pilote les blocs du réseau et appelle le décodeur. [neural_model_st.h](Appli/Core/Inc/neural_model_st.h) définit CameraAIStatus, CameraDetection et CameraAIResult.
 - **X-CUBE-AI/App/network.c et network.h** décrivent le réseau compilé. LL_ATON_EC_Network_Init_Default et LL_ATON_EC_Inference_Init_Default préparent le réseau et une inférence. LL_ATON_EpochBlockItems_Default fournit la séquence. Les fonctions LL_ATON_Start_EpochBlock_N et LL_ATON_End_EpochBlock_N pilotent les blocs générés. Les familles LL_ATON_Set_User_… et LL_ATON_Get_User_… exposent les interfaces des tampons utilisateur. Les fonctions LL_ATON_Input_Buffers_Info_Default, LL_ATON_Output_Buffers_Info_Default et LL_ATON_Internal_Buffers_Info_Default décrivent les tenseurs. Le rapport network_generate_report.txt documente la génération. LICENSE_X-CUBE-AI.txt accompagne le composant.
-- [camera_decode.c](Appli/Core/Src/camera_decode.c) transforme la sortie en rectangles. Camera_DecodePersons parcourt 16 × 16 cases et cinq ancres par case. sigmoid convertit les scores et décalages. La détection mono-classe retient les scores strictement supérieurs à 0,5, trie les candidats puis utilise overlaps pour éliminer les doublons dont l’IoU dépasse 0,5. Maximum 32 résultats dans yolo_result. Les coordonnées sont déjà exprimées dans l’image USB de 320 × 320.
+- [neural_result_decode.c](Appli/Core/Src/neural_result_decode.c) transforme les sorties INT8 en rectangles. Camera_DecodeDetections filtre les scores à 35 %, trie les candidats et applique la suppression des doublons par classe (IoU > 0,5). [neural_result_decode.h](Appli/Core/Inc/neural_result_decode.h) précise le format attendu.
 
 ### Rendu et USB
 

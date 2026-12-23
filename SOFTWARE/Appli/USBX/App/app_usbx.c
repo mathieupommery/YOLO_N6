@@ -22,6 +22,7 @@
 #include "app_usbx.h"
 
 /* USER CODE BEGIN UX_Memory_Buffer */
+#include "camera_config.h"
 
 /* USER CODE END UX_Memory_Buffer */
 #if defined ( __ICCARM__ )
@@ -40,6 +41,9 @@ UINT MX_USBX_Init(VOID)
   UCHAR *pointer;
 
   /* USER CODE BEGIN MX_USBX_Init0 */
+#if !CAMERA_ENABLE_USB
+  return UX_SUCCESS;
+#endif
   extern volatile uint32_t webcam_usbx_init_status;
   webcam_usbx_init_status = UX_ERROR;
   /* USER CODE END MX_USBX_Init0 */

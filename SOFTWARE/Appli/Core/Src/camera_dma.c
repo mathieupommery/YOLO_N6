@@ -1,3 +1,4 @@
+#include "yolo_profile.h"
 #include "camera_dma.h"
 #include "camera_app.h"
 #include "hpdma.h"
@@ -38,6 +39,12 @@ int Camera_DMA_Copy(const uint8_t *src, uint8_t *dst, uint32_t frame)
 {
   if (state == RGB_DMA_BUSY) return -1;
   sequence = frame;
+  /* PIPE2 is non-cacheable. HPDMA overwrites complete cache lines in the
+   * NN input, which also held the previous result. Discard old CPU data. */
+  YoloProfile_Start();
+  uint32_t t=Profile_CPUClock();
+  SCB_InvalidateDCache_by_Addr(dst, CAMERA_RGB_BYTES);
+  yolo_frame.cache_before_dma=Profile_CPUClock()-t;
   /* BRC counts down in hardware. HAL_DMA_Start_IT reloads only BNDT. */
   MODIFY_REG(dma->Instance->CBR1, DMA_CBR1_BRC, repeat_bits);
   started_cycles = Profile_WallClock();

@@ -100,7 +100,7 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_HPDMA1_Init();
-  MX_XSPI1_Init();
+  MX_XSPI2_Init();
   SystemIsolation_Config();
   MX_EXTMEM_MANAGER_Init();
   /* USER CODE BEGIN 2 */
@@ -432,7 +432,7 @@ void PeriphCommonClock_Config(void)
  * The existing vector-table hook still checks the SRAM image before jumping. */
 uint32_t BOOT_GetApplicationSize(uint32_t img_addr)
 {
-  if (img_addr != XSPI1_BASE + EXTMEM_LRUN_SOURCE_ADDRESS) {
+  if (img_addr != XSPI2_BASE + EXTMEM_LRUN_SOURCE_ADDRESS) {
     boot_error = 4;
     Error_Handler();
     return 0;

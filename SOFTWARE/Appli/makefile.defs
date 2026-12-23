@@ -1,4 +1,25 @@
-# CubeMX 6.19 omits the Neural-ART runtime from objects.mk on this project.
-ifeq (,$(findstring NetworkRuntime,$(LIBS) $(USER_OBJS)))
-LIBS += ../../Middlewares/ST/AI/Lib/NetworkRuntime1020_CM55_GCC.a
+# CubeMX may re-enable the flat binary converter. Only prepare-yolo may
+# write SOFTWARE_Appli.bin: a flat image spans SRAM and XSPI2 (about 1 GB).
+override OBJCOPY_BIN :=
+
+# CubeIDE may regenerate .project without the linked Neural-ART sources.
+# Compile only the runtime objects not already provided by managed build.
+AI_ROOT := ../../Middlewares/ST/AI
+NPU_MODULES := ecloader ll_aton ll_aton_cipher ll_aton_lib ll_aton_lib_sw_operators \
+               ll_aton_runtime ll_aton_util ll_sw_float ll_sw_integer mcu_cache
+NPU_MISSING := $(filter-out $(basename $(notdir $(OBJS))),$(NPU_MODULES))
+NPU_OBJS := $(addprefix npu_,$(addsuffix .o,$(NPU_MISSING)))
+USER_OBJS += $(NPU_OBJS)
+LIBS += $(AI_ROOT)/Lib/NetworkRuntime1200_CM55_GCC.a
+
+# Use the same target, ABI, include paths and ATON settings as network.c.
+NPU_FLAGS := $(filter -m% -std=% -O% -g% -D% -I% -ffunction-sections -fdata-sections -Wall,$(file <AI/App/subdir.mk))
+
+
+# Measure generated Neural-ART calls without modifying the ST sources.
+# The pattern rule in Core/Src/subdir.mk also works before the IDE refreshes.
+ifeq ($(filter %/yolo_profile.o,$(OBJS)),)
+USER_OBJS += Core/Src/yolo_profile.o
 endif
+LIBS += -Wl,--wrap=ll_sw_forward_conv_integer,--wrap=ll_sw_forward_softmax_integer \
+        -Wl,--wrap=mcu_cache_clean_range,--wrap=mcu_cache_invalidate_range,--wrap=mcu_cache_clean_invalidate_range

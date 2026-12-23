@@ -24,51 +24,51 @@
 
 /* USER CODE END 0 */
 
-XSPI_HandleTypeDef hxspi1;
+XSPI_HandleTypeDef hxspi2;
 
-/* XSPI1 init function */
-void MX_XSPI1_Init(void)
+/* XSPI2 init function */
+void MX_XSPI2_Init(void)
 {
 
-  /* USER CODE BEGIN XSPI1_Init 0 */
+  /* USER CODE BEGIN XSPI2_Init 0 */
 
-  /* USER CODE END XSPI1_Init 0 */
+  /* USER CODE END XSPI2_Init 0 */
 
   XSPIM_CfgTypeDef sXspiManagerCfg = {0};
 
-  /* USER CODE BEGIN XSPI1_Init 1 */
+  /* USER CODE BEGIN XSPI2_Init 1 */
 
-  /* USER CODE END XSPI1_Init 1 */
-  hxspi1.Instance = XSPI1;
-  hxspi1.Init.FifoThresholdByte = 1;
-  hxspi1.Init.MemoryMode = HAL_XSPI_SINGLE_MEM;
-  hxspi1.Init.MemoryType = HAL_XSPI_MEMTYPE_MACRONIX;
-  hxspi1.Init.MemorySize = HAL_XSPI_SIZE_1GB;
-  hxspi1.Init.ChipSelectHighTimeCycle = 4;
-  hxspi1.Init.FreeRunningClock = HAL_XSPI_FREERUNCLK_DISABLE;
-  hxspi1.Init.ClockMode = HAL_XSPI_CLOCK_MODE_0;
-  hxspi1.Init.WrapSize = HAL_XSPI_WRAP_NOT_SUPPORTED;
-  hxspi1.Init.ClockPrescaler = 7;
-  hxspi1.Init.SampleShifting = HAL_XSPI_SAMPLE_SHIFT_NONE;
-  hxspi1.Init.DelayHoldQuarterCycle = HAL_XSPI_DHQC_DISABLE;
-  hxspi1.Init.ChipSelectBoundary = HAL_XSPI_BONDARYOF_NONE;
-  hxspi1.Init.MaxTran = 0;
-  hxspi1.Init.Refresh = 0;
-  hxspi1.Init.MemorySelect = HAL_XSPI_CSSEL_NCS1;
-  if (HAL_XSPI_Init(&hxspi1) != HAL_OK)
+  /* USER CODE END XSPI2_Init 1 */
+  hxspi2.Instance = XSPI2;
+  hxspi2.Init.FifoThresholdByte = 1;
+  hxspi2.Init.MemoryMode = HAL_XSPI_SINGLE_MEM;
+  hxspi2.Init.MemoryType = HAL_XSPI_MEMTYPE_MACRONIX;
+  hxspi2.Init.MemorySize = HAL_XSPI_SIZE_1GB;
+  hxspi2.Init.ChipSelectHighTimeCycle = 4;
+  hxspi2.Init.FreeRunningClock = HAL_XSPI_FREERUNCLK_DISABLE;
+  hxspi2.Init.ClockMode = HAL_XSPI_CLOCK_MODE_0;
+  hxspi2.Init.WrapSize = HAL_XSPI_WRAP_NOT_SUPPORTED;
+  hxspi2.Init.ClockPrescaler = 7;
+  hxspi2.Init.SampleShifting = HAL_XSPI_SAMPLE_SHIFT_NONE;
+  hxspi2.Init.DelayHoldQuarterCycle = HAL_XSPI_DHQC_DISABLE;
+  hxspi2.Init.ChipSelectBoundary = HAL_XSPI_BONDARYOF_NONE;
+  hxspi2.Init.MaxTran = 0;
+  hxspi2.Init.Refresh = 0;
+  hxspi2.Init.MemorySelect = HAL_XSPI_CSSEL_NCS1;
+  if (HAL_XSPI_Init(&hxspi2) != HAL_OK)
   {
     Error_Handler();
   }
   sXspiManagerCfg.nCSOverride = HAL_XSPI_CSSEL_OVR_NCS1;
   sXspiManagerCfg.IOPort = HAL_XSPIM_IOPORT_2;
   sXspiManagerCfg.Req2AckTime = 1;
-  if (HAL_XSPIM_Config(&hxspi1, &sXspiManagerCfg, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
+  if (HAL_XSPIM_Config(&hxspi2, &sXspiManagerCfg, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN XSPI1_Init 2 */
+  /* USER CODE BEGIN XSPI2_Init 2 */
 
-  /* USER CODE END XSPI1_Init 2 */
+  /* USER CODE END XSPI2_Init 2 */
 
 }
 
@@ -77,16 +77,16 @@ void HAL_XSPI_MspInit(XSPI_HandleTypeDef* xspiHandle)
 
   GPIO_InitTypeDef GPIO_InitStruct = {0};
   RCC_PeriphCLKInitTypeDef PeriphClkInitStruct = {0};
-  if(xspiHandle->Instance==XSPI1)
+  if(xspiHandle->Instance==XSPI2)
   {
-  /* USER CODE BEGIN XSPI1_MspInit 0 */
+  /* USER CODE BEGIN XSPI2_MspInit 0 */
 
-  /* USER CODE END XSPI1_MspInit 0 */
+  /* USER CODE END XSPI2_MspInit 0 */
 
   /** Initializes the peripherals clock
   */
-    PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_XSPI1;
-    PeriphClkInitStruct.Xspi1ClockSelection = RCC_XSPI1CLKSOURCE_IC3;
+    PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_XSPI2;
+    PeriphClkInitStruct.Xspi2ClockSelection = RCC_XSPI2CLKSOURCE_IC3;
     PeriphClkInitStruct.ICSelection[RCC_IC3].ClockSelection = RCC_ICCLKSOURCE_PLL1;
     PeriphClkInitStruct.ICSelection[RCC_IC3].ClockDivider = 4;
     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK)
@@ -94,12 +94,12 @@ void HAL_XSPI_MspInit(XSPI_HandleTypeDef* xspiHandle)
       Error_Handler();
     }
 
-    /* XSPI1 clock enable */
+    /* XSPI2 clock enable */
     __HAL_RCC_XSPIM_CLK_ENABLE();
-    __HAL_RCC_XSPI1_CLK_ENABLE();
+    __HAL_RCC_XSPI2_CLK_ENABLE();
 
     __HAL_RCC_GPION_CLK_ENABLE();
-    /**XSPI1 GPIO Configuration
+    /**XSPI2 GPIO Configuration
     PN4     ------> XSPIM_P2_IO2
     PN8     ------> XSPIM_P2_IO4
     PN6     ------> XSPIM_P2_CLK
@@ -121,33 +121,25 @@ void HAL_XSPI_MspInit(XSPI_HandleTypeDef* xspiHandle)
     GPIO_InitStruct.Alternate = GPIO_AF9_XSPIM_P2;
     HAL_GPIO_Init(GPION, &GPIO_InitStruct);
 
-  /* USER CODE BEGIN XSPI1_MspInit 1 */
-    /* A second loader Init clears the HAL handle but can leave XSPI mapped.
-     * Reset only the active controller before HAL applies CubeMX settings. */
-    if (XSPI1->CR & XSPI_CR_EN) {
-      __HAL_RCC_XSPI1_FORCE_RESET();
-      __DSB();
-      __HAL_RCC_XSPI1_RELEASE_RESET();
-      __DSB();
-    }
+  /* USER CODE BEGIN XSPI2_MspInit 1 */
 
-  /* USER CODE END XSPI1_MspInit 1 */
+  /* USER CODE END XSPI2_MspInit 1 */
   }
 }
 
 void HAL_XSPI_MspDeInit(XSPI_HandleTypeDef* xspiHandle)
 {
 
-  if(xspiHandle->Instance==XSPI1)
+  if(xspiHandle->Instance==XSPI2)
   {
-  /* USER CODE BEGIN XSPI1_MspDeInit 0 */
+  /* USER CODE BEGIN XSPI2_MspDeInit 0 */
 
-  /* USER CODE END XSPI1_MspDeInit 0 */
+  /* USER CODE END XSPI2_MspDeInit 0 */
     /* Peripheral clock disable */
     __HAL_RCC_XSPIM_CLK_DISABLE();
-    __HAL_RCC_XSPI1_CLK_DISABLE();
+    __HAL_RCC_XSPI2_CLK_DISABLE();
 
-    /**XSPI1 GPIO Configuration
+    /**XSPI2 GPIO Configuration
     PN4     ------> XSPIM_P2_IO2
     PN8     ------> XSPIM_P2_IO4
     PN6     ------> XSPIM_P2_CLK
@@ -164,9 +156,9 @@ void HAL_XSPI_MspDeInit(XSPI_HandleTypeDef* xspiHandle)
                           |GPIO_PIN_2|GPIO_PIN_9|GPIO_PIN_0|GPIO_PIN_10
                           |GPIO_PIN_3|GPIO_PIN_11|GPIO_PIN_1);
 
-  /* USER CODE BEGIN XSPI1_MspDeInit 1 */
+  /* USER CODE BEGIN XSPI2_MspDeInit 1 */
 
-  /* USER CODE END XSPI1_MspDeInit 1 */
+  /* USER CODE END XSPI2_MspDeInit 1 */
   }
 }
 

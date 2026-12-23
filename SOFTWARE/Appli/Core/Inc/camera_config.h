@@ -1,6 +1,7 @@
 #ifndef CAMERA_CONFIG_H
 #define CAMERA_CONFIG_H
 /* Application geometry is independent of USBX. Match the future ST model. */
+/* 0: AI only. Skip OTG/USBX setup, PIPE1 snapshots and both YUY2 buffers. */
 #ifndef CAMERA_ENABLE_USB
 #define CAMERA_ENABLE_USB 1
 #endif

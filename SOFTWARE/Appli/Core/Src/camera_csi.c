@@ -4,7 +4,7 @@
 #include <string.h>
 
 static uint8_t rgb[2][CAMERA_RGB_BYTES] __attribute__((section(".camera_buffers"),aligned(32)));
-static volatile uint32_t last_tick, rgb_sof, failed;
+static volatile uint32_t last_tick, failed;
 static uint32_t consumed;
 static int stopped;
 #if CAMERA_ENABLE_USB
@@ -40,7 +40,6 @@ void Camera_CSI_FrameReady(uint32_t pipe)
 {
   if(pipe==DCMIPP_PIPE2) {
     last_tick=HAL_GetTick();
-    rgb_sof=camera_diag.sof[0];
     __DMB();
     webcam_diag.frames_captured++;
   }
@@ -53,15 +52,11 @@ void Camera_CSI_FrameReady(uint32_t pipe)
 #endif
 }
 
-const uint8_t *Camera_CSI_AcquireFrame(uint32_t *sequence, uint32_t *sof)
+const uint8_t *Camera_CSI_AcquireFrame(uint32_t *sequence)
 {
   uint32_t frame=webcam_diag.frames_captured;
   if(frame==consumed) return NULL;
-  uint32_t stamp=last_tick, id=rgb_sof;
-#if CAMERA_ENABLE_USB
-  /* The two DMA writers may signal completion in either order. */
-  if(display_state==WRITING && display_sof==id && HAL_GetTick()-stamp<2U) return NULL;
-#endif
+  uint32_t stamp=last_tick;
   __DMB();
   if(frame!=webcam_diag.frames_captured) return NULL;
   webcam_diag.rgb_dropped+=frame-consumed-1U;
@@ -72,7 +67,6 @@ const uint8_t *Camera_CSI_AcquireFrame(uint32_t *sequence, uint32_t *sof)
     return NULL;
   }
   *sequence=frame;
-  *sof=id;
   return rgb[(frame-1U)&1U];
 }
 

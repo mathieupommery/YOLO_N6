@@ -36,7 +36,7 @@ int Camera_GPU_ReserveCapture(uint8_t **buffer)
   for(int i=0;i<2;i++) if(states[i]==FREE) {
     states[i]=RESERVED; *buffer=yuy2[i]; return i;
   }
-  gpu_diag.frames_dropped++;
+  /* No free buffer yet. Retry after USB EOF without counting a frame loss. */
 #endif
   return -1;
 }
@@ -74,6 +74,8 @@ void Camera_GPU_Task(void)
     /* YUY2 already produced by PIPE1: only draw detections, no RGB conversion. */
     Camera_ImageDrawBoxes(yuy2[drawing], &boxes);
   }
+  /* Keep the newest pending frame. Never recycle the one in flight. */
+  Camera_GPU_DiscardReady();
   __DMB();states[drawing]=READY;drawing=-1;
   gpu_diag.render_ms=HAL_GetTick()-started;gpu_diag.frames_rendered++;
 #endif

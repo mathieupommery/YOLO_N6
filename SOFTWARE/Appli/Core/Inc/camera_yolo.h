@@ -1,6 +1,6 @@
 #ifndef CAMERA_YOLO_H
 #define CAMERA_YOLO_H
-#include "camera_model_st.h"
+#include "neural_model_st.h"
 typedef struct {
   volatile int32_t model_status;
   volatile uint32_t frames_copied, inferences_completed, inference_ms, copy_ms;

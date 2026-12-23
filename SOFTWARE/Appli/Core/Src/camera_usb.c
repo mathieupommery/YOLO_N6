@@ -7,7 +7,7 @@ extern PCD_HandleTypeDef hpcd_USB_OTG_HS1;
 #define UVC_GET_LEN 0x85U /* UVC 1.1 request; not named by this USBX release. */
 static UX_DEVICE_CLASS_VIDEO_STREAM *stream;
 static const uint8_t *current_frame;
-static uint32_t offset, next_frame_at;
+static uint32_t offset, next_frame_at, frame_fraction;
 static uint8_t frame_id, started, frame_busy;
 static UCHAR probe[34],commit[34];
 static uint32_t completed_frame_bytes;
@@ -41,7 +41,7 @@ VOID WebcamUVC_StreamChange(UX_DEVICE_CLASS_VIDEO_STREAM *s,ULONG alternate)
   frame_busy=0;current_frame=NULL;offset=0;started=0;
   completed_frame_bytes=0;completed_frame_id=0;
   payload_time_valid=0;
-  stream=alternate ? s:NULL;next_frame_at=HAL_GetTick();
+  stream=alternate ? s:NULL;next_frame_at=HAL_GetTick();frame_fraction=0;
   webcam_diag.streaming=alternate ? 1:0;
 }
 VOID WebcamUVC_StreamPayloadDone(UX_DEVICE_CLASS_VIDEO_STREAM *s,ULONG length)
@@ -111,7 +111,13 @@ int Camera_USB_Submit(const uint8_t *yuy2)
 {
   if(!Camera_USB_CanSubmit() || !yuy2) return -1;
   current_frame=yuy2; offset=0; frame_id^=1; frame_busy=1;
-  next_frame_at=HAL_GetTick()+((1000U+fps()-1U)/fps());
+  /* Keep the UVC cadence (33/33/34 ms at 30 Hz) without accumulating jitter. */
+  uint32_t rate=fps(), now=HAL_GetTick();
+  frame_fraction+=1000U;
+  uint32_t period=frame_fraction/rate;
+  frame_fraction%=rate;
+  if(now-next_frame_at>=period) next_frame_at=now;
+  next_frame_at+=period;
   webcam_diag.source_first_word=first_word(yuy2);
   return 0;
 }

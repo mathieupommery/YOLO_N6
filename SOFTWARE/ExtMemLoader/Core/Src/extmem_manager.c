@@ -60,9 +60,9 @@ static uint32_t Loader_SpiId(void)
   cmd.Instruction = 0x9FU;
   cmd.DataMode = HAL_XSPI_DATA_1_LINE;
   cmd.DataLength = sizeof id;
-  if (HAL_XSPI_Command(&hxspi1,&cmd,100U) != HAL_OK ||
-      HAL_XSPI_Receive(&hxspi1,id,100U) != HAL_OK) {
-    loader_opi.hal_error = hxspi1.ErrorCode;
+  if (HAL_XSPI_Command(&hxspi2,&cmd,100U) != HAL_OK ||
+      HAL_XSPI_Receive(&hxspi2,id,100U) != HAL_OK) {
+    loader_opi.hal_error = hxspi2.ErrorCode;
     return 0xffffffffU;
   }
   return ((uint32_t)id[0]<<16) | ((uint32_t)id[1]<<8) | id[2];
@@ -83,9 +83,9 @@ static int Loader_EnsureSpi(void)
   cmd.InstructionDTRMode = HAL_XSPI_INSTRUCTION_DTR_ENABLE;
   cmd.DataMode = HAL_XSPI_DATA_NONE;
   cmd.Instruction = 0x6699U;
-  if (HAL_XSPI_Command(&hxspi1,&cmd,100U) != HAL_OK) return 0;
+  if (HAL_XSPI_Command(&hxspi2,&cmd,100U) != HAL_OK) return 0;
   cmd.Instruction = 0x9966U;
-  if (HAL_XSPI_Command(&hxspi1,&cmd,100U) != HAL_OK) return 0;
+  if (HAL_XSPI_Command(&hxspi2,&cmd,100U) != HAL_OK) return 0;
   HAL_Delay(100U);
   loader_opi.spi_id = Loader_SpiId();
   return loader_opi.spi_id == 0xc2813bU;
@@ -105,8 +105,8 @@ MEM_STATUS memory_sectorerase(uint32_t first, uint32_t last, uint32_t size)
   for (uint32_t addr=first; addr<=last; addr+=size) {
     loader_opi.sector = addr;
     loader_opi.erase_rc = EXTMEM_EraseSector(EXTMEMORY_1,addr-base,size);
-    loader_opi.hal_error = hxspi1.ErrorCode;
-    loader_opi.sr = XSPI1->SR;
+    loader_opi.hal_error = hxspi2.ErrorCode;
+    loader_opi.sr = hxspi2.Instance->SR;
     if (loader_opi.erase_rc != EXTMEM_OK) return MEM_FAIL;
     ++loader_opi.sectors_done;
   }
@@ -134,7 +134,7 @@ static void Loader_InitOctal(uint32_t id, uint32_t hz)
   loader_opi.init_rc = EXTMEM_Init(id,hz);
   if (loader_opi.init_rc != EXTMEM_OK) return;
   loader_opi.step = 3;
-  loader_opi.sck = hz / (1U + (XSPI1->DCR2 & XSPI_DCR2_PRESCALER));
+  loader_opi.sck = hz / (1U + (hxspi2.Instance->DCR2 & XSPI_DCR2_PRESCALER));
   loader_opi.erase = info->EraseType1Command;
   if (nor->sfdp_private.ManuID != 0xc2 || nor->sfdp_private.FlashSize != 27 ||
       nor->sfdp_private.PageSize != 256 || info->SpiPhyLink != PHY_LINK_8D8D8D ||
@@ -188,10 +188,10 @@ void MX_EXTMEM_MANAGER_Init(void)
 
   /* EXTMEMORY_1 */
   extmem_list_config[EXTMEMORY_1].MemType = EXTMEM_NOR_SFDP;
-  extmem_list_config[EXTMEMORY_1].Handle = (void*)&hxspi1;
+  extmem_list_config[EXTMEMORY_1].Handle = (void*)&hxspi2;
   extmem_list_config[EXTMEMORY_1].ConfigType = EXTMEM_LINK_CONFIG_8LINES;
 
-  EXTMEM_Init(EXTMEMORY_1, HAL_RCCEx_GetPeriphCLKFreq(RCC_PERIPHCLK_XSPI1));
+  EXTMEM_Init(EXTMEMORY_1, HAL_RCCEx_GetPeriphCLKFreq(RCC_PERIPHCLK_XSPI2));
 
   /* USER CODE BEGIN MX_EXTMEM_Init_PostTreatment */
 #undef EXTMEM_Init

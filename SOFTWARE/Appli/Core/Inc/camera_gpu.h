@@ -1,6 +1,6 @@
 #ifndef CAMERA_GPU_H
 #define CAMERA_GPU_H
-#include "camera_model_st.h"
+#include "neural_model_st.h"
 /* Hardware backend not integrated: CPU renderer is explicit, never simulated GPU. */
 typedef enum { CAMERA_RENDER_CPU=0, CAMERA_RENDER_GPU2D=1 } CameraRenderBackend;
 typedef struct {
@@ -9,7 +9,7 @@ typedef struct {
 } CameraGpuDiagnostics;
 extern CameraGpuDiagnostics gpu_diag;
 int Camera_GPU_Init(void);
-/* Reserve before capture, hold through inference, then render or cancel.
+/* Reserve for PIPE1, draw the latest boxes, release after USB EOF.
  * The CSI module knows only the returned address, never this display pool. */
 int Camera_GPU_ReserveCapture(uint8_t **buffer);
 void Camera_GPU_CancelCapture(int slot);

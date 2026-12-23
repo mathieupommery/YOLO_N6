@@ -259,6 +259,9 @@ void HPDMA1_Channel12_IRQHandler(void)
 void USB1_OTG_HS_IRQHandler(void)
 {
   /* USER CODE BEGIN USB1_OTG_HS_IRQn 0 */
+#if !CAMERA_ENABLE_USB
+  return;
+#endif
   uint32_t profile_start=Profile_CPUClock();
   int device_request = Camera_USB_TraceSetup();
   /* USER CODE END USB1_OTG_HS_IRQn 0 */

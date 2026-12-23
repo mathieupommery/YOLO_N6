@@ -56,16 +56,50 @@ volatile uint32_t camera_preview_only=0;
 static volatile uint32_t usb_irq_sequence;
 void App_UsbIRQ(void) { ++usb_irq_sequence; }
 #if CAMERA_ENABLE_USB
-static int usb_owned, capture_slot=-1, inference_slot=-1;
+static int usb_owned, capture_slot=-1;
 static uint32_t usb_serviced, usb_tick;
-static int usb_kick=1;
+static int usb_kick=1, usb_started;
 
-static void schedule_display(void)
+/* PIPE1 and USB exchange two YUY2 buffers independently of PIPE2.
+ * Boxes are copied from the latest completed inference, never the live one. */
+static void display_task(void)
 {
-  if(capture_slot>=0 || !camera_usb_enabled || !webcam_diag.streaming) return;
-  uint8_t *display=NULL;
-  capture_slot=Camera_GPU_ReserveCapture(&display);
-  if(capture_slot>=0) Camera_CSI_RequestDisplay(display);
+  const int active=camera_usb_enabled && webcam_diag.streaming;
+  uint32_t sof;
+  if(usb_owned && !Camera_USB_Busy()) {
+    Camera_GPU_ReleaseUSB();
+    usb_owned=0;
+  }
+  if(capture_slot>=0 && Camera_CSI_TakeDisplay(&sof)) {
+    static const CameraAIResult empty={0};
+    const CameraAIResult *boxes=camera_preview_only ? &empty : &yolo_result;
+    if(!active || !sof || Camera_GPU_Begin(capture_slot,boxes,sof))
+      Camera_GPU_CancelCapture(capture_slot);
+    capture_slot=-1;
+  }
+  Camera_GPU_Task();
+  if(!active) {
+    Camera_GPU_DiscardReady();
+    return;
+  }
+  if(!usb_owned && Camera_USB_CanSubmit()) {
+    uint32_t sequence;
+    const uint8_t *out=Camera_GPU_AcquireUSB(&sequence);
+    if(out) {
+      if(Camera_USB_Submit(out)) Camera_GPU_ReleaseUSB();
+      else {
+        usb_owned=1;
+        pipeline_diag.usb_frame_sequence=sequence;
+        usb_kick=1;
+        App_Continue();
+      }
+    }
+  }
+  if(capture_slot<0) {
+    uint8_t *display;
+    capture_slot=Camera_GPU_ReserveCapture(&display);
+    if(capture_slot>=0) Camera_CSI_RequestDisplay(display);
+  }
 }
 #endif
 extern DCMIPP_HandleTypeDef hdcmipp;
@@ -83,10 +117,12 @@ int Camera_AppStart(void)
     webcam_diag.error=20;pipeline_diag.state=AI_APP_ERROR;return -1;
   }
 #endif
-  SCB_DisableDCache();SCB_EnableICache();Camera_CSI_Init();
+  Camera_CSI_Init();
 #if CAMERA_ENABLE_USB
-  if(webcam_usbx_init_status!=UX_SUCCESS) {webcam_diag.error=10;return -1;}
-  if(Camera_GPU_Init()) {webcam_diag.error=22;return -1;}
+  if(webcam_usbx_init_status!=UX_SUCCESS || Camera_GPU_Init()) {
+    webcam_diag.usb_errors++;
+    camera_usb_enabled=0;
+  }
 #endif
   if(Camera_DMA_Init()) {webcam_diag.error=25;return -1;}
   pipeline_diag.model_status=Camera_YOLO_Init();
@@ -95,7 +131,13 @@ int Camera_AppStart(void)
      An absent sensor still permits enumeration and a later I2C retry. */
   if (start_sensor()<0) return -1;
 #if CAMERA_ENABLE_USB
-  if (Camera_USB_Start()) {webcam_diag.error=10; return -1;}
+  if(camera_usb_enabled) {
+    usb_started=(Camera_USB_Start()==0);
+    if(!usb_started) {
+      webcam_diag.usb_errors++;
+      camera_usb_enabled=0;
+    }
+  }
 #endif
   return 0;
 }
@@ -130,10 +172,10 @@ static void finish_frame(void)
  * A stalled stream must not leave the LED green indefinitely. */
 static void status_led(uint32_t now)
 {
-  static uint32_t last_frame, last_tick, active, previous=2;
+  static uint32_t last_frame, last_tick, active, previous=3;
   if (pipeline_diag.state==AI_APP_ERROR || pipeline_diag.state==AI_APP_MODEL_MISSING ||
-      webcam_diag.error || webcam_diag.usb_errors) Error_Handler();
-  if (!webcam_diag.streaming || webcam_diag.stage!=5) {
+      webcam_diag.error) Error_Handler();
+  if (!camera_usb_enabled || !webcam_diag.streaming || webcam_diag.stage!=5) {
     active=0;
     last_frame=webcam_diag.frames_completed;
   } else if (webcam_diag.frames_completed != last_frame) {
@@ -143,14 +185,17 @@ static void status_led(uint32_t now)
   } else if (!active) {
     active=1;
     last_tick=now;
-  } else if (now-last_tick>2500U) {
-    webcam_diag.error=24;
-    Error_Handler();
+  } else if (active!=3 && now-last_tick>2500U) {
+    /* Signal a stalled host once. Keep servicing USB and running inference. */
+    active=3;
+    webcam_diag.usb_errors++;
   }
-  uint32_t green = active==2 || (now%1000U)<500U;
-  if (previous!=green) {
-    Led_Set(0,green,0);
-    previous=green;
+  uint32_t red = active==3 || (!camera_usb_enabled && webcam_diag.usb_errors);
+  uint32_t green = !red && (active==2 || (now%1000U)<500U);
+  uint32_t color = (red<<1) | green;
+  if (previous!=color) {
+    Led_Set(red,green,0);
+    previous=color;
   }
 }
 
@@ -163,8 +208,8 @@ void Camera_AppTask(void)
   /* OTG completions drive USBX. Keep a tick for control timeouts and
    * deadlines. One pass retires the transfer, the next arms its successor. */
   uint32_t irq=usb_irq_sequence, now_usb=HAL_GetTick();
-  int service_usb=usb_kick || irq!=usb_serviced || now_usb!=usb_tick ||
-                  !main_profile.sleep_enabled;
+  int service_usb=usb_started && (usb_kick || irq!=usb_serviced || now_usb!=usb_tick ||
+                                   !main_profile.sleep_enabled);
   if (service_usb) {
     usb_kick=0; usb_serviced=irq; usb_tick=now_usb;
     cpu_start=Profile_CPUClock();
@@ -194,22 +239,8 @@ void Camera_AppTask(void)
     Camera_TimingRecord(CAMERA_TIME_USB,DWT->CYCCNT-start);
   }
   cpu_start=Profile_CPUClock();
-  Camera_GPU_Task();
+  display_task();
   Profile_Record(PROFILE_RENDER,Profile_CPUClock()-cpu_start);
-  /* USB owns a YUY2 buffer through final EOF completion, not just enqueue. */
-  if(usb_owned && !Camera_USB_Busy()) {Camera_GPU_ReleaseUSB();usb_owned=0;}
-  if(!camera_usb_enabled || !webcam_diag.streaming) Camera_GPU_DiscardReady();
-  else if(!usb_owned && Camera_USB_CanSubmit()) {
-    uint32_t sequence;
-    const uint8_t *out=Camera_GPU_AcquireUSB(&sequence);
-    if(out) {
-      if(Camera_USB_Submit(out)) Camera_GPU_ReleaseUSB();
-      else {
-        usb_owned=1;pipeline_diag.usb_frame_sequence=sequence;
-        usb_kick=1; App_Continue();
-      }
-    }
-  }
 #endif
   switch(pipeline_diag.state) {
   case AI_APP_WAIT_CAPTURE: {
@@ -217,23 +248,14 @@ void Camera_AppTask(void)
       pipeline_diag.state=AI_APP_MODEL_MISSING;break;
     }
     if(Camera_CSI_Failed()) {pipeline_diag.state=AI_APP_ERROR;break;}
-    uint32_t sof,sequence;
-    const uint8_t *captured=Camera_CSI_AcquireFrame(&sequence,&sof);
+    uint32_t sequence;
+    const uint8_t *captured=Camera_CSI_AcquireFrame(&sequence);
     if(!captured) break;
     pipeline_diag.frame_sequence=sequence;
     if(Camera_YOLO_Begin(captured,sequence,camera_preview_only)) {
       pipeline_diag.state=AI_APP_ERROR;
       break;
     }
-#if CAMERA_ENABLE_USB
-    uint32_t display_sof;
-    if(capture_slot>=0 && Camera_CSI_TakeDisplay(&display_sof)) {
-      if(display_sof && display_sof==sof) inference_slot=capture_slot;
-      else Camera_GPU_CancelCapture(capture_slot);
-      capture_slot=-1;
-    }
-    schedule_display();
-#endif
 #if CAMERA_USE_IMX219
     /* Read the latest completed ISP statistics at about 10 Hz. */
     static uint32_t last_meter;
@@ -253,10 +275,6 @@ void Camera_AppTask(void)
     Camera_YOLO_Task();pipeline_diag.model_status=yolo_diag.model_status;
     Profile_Record(PROFILE_YOLO,Profile_CPUClock()-cpu_start);
     if(Camera_YOLO_Dropped()) {
-#if CAMERA_ENABLE_USB
-      Camera_GPU_CancelCapture(inference_slot);
-      inference_slot=-1;
-#endif
       Camera_YOLO_Release();
       pipeline_diag.state=AI_APP_WAIT_CAPTURE;
       App_Continue();
@@ -267,12 +285,6 @@ void Camera_AppTask(void)
     Profile_Result(pipeline_diag.frame_sequence);
     pipeline_diag.detections=Camera_YOLO_Result()->count;
     pipeline_diag.inference_ms=yolo_diag.inference_ms;
-#if CAMERA_ENABLE_USB
-    if(camera_usb_enabled && webcam_diag.streaming && inference_slot>=0 &&
-       Camera_GPU_Begin(inference_slot,Camera_YOLO_Result(),pipeline_diag.frame_sequence)==0)
-      inference_slot=-1; /* Renderer owns the YUV and a copy of the boxes. */
-    Camera_GPU_CancelCapture(inference_slot); inference_slot=-1;
-#endif
     /* Rendering/USB proceed independently; YOLO can immediately run again. */
     finish_frame();
     App_Continue(); /* Render and pick up a capture already available. */

@@ -69,6 +69,7 @@ static FrameStats frames;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
+static void MPU_Config(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -91,6 +92,9 @@ static void App_SleepInit(void)
   __HAL_RCC_CACHEAXIRAM_MEM_CLK_SLEEP_ENABLE();
   __HAL_RCC_CACHEAXI_CLK_SLEEP_ENABLE();
   __HAL_RCC_NPU_CLK_SLEEP_ENABLE();
+  /* The NPU fetches weights from XSPI2 while the Cortex-M55 waits in WFE. */
+  __HAL_RCC_XSPI2_CLK_SLEEP_ENABLE();
+  __HAL_RCC_XSPIM_CLK_SLEEP_ENABLE();
   __HAL_RCC_HPDMA1_CLK_SLEEP_ENABLE();
   __HAL_RCC_CSI_CLK_SLEEP_ENABLE();
   __HAL_RCC_DCMIPP_CLK_SLEEP_ENABLE();
@@ -261,6 +265,17 @@ int main(void)
   SystemCoreClockUpdate(); /* Horloges configurees par le FSBL. */
   /* USER CODE END 1 */
 
+  /* MPU Configuration--------------------------------------------------------*/
+  MPU_Config();
+
+  /* Enable the CPU Cache */
+
+  /* Enable I-Cache---------------------------------------------------------*/
+  SCB_EnableICache();
+
+  /* Enable D-Cache---------------------------------------------------------*/
+  SCB_EnableDCache();
+
   /* MCU Configuration--------------------------------------------------------*/
   HAL_Init();
 
@@ -331,8 +346,131 @@ void PeriphCommonClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+/* Autonomous fault indication. Keep IRQs masked and use SysTick in polling
+ * only after fatal failure, so this also works from a fault handler. */
+static unsigned App_ErrorPulses(void)
+{
+  const uint32_t e = webcam_diag.error;
+  if (__get_IPSR() != 0U) return 7;                  /* CPU exception / IRQ */
+  if (e == 23U) return 1;                            /* Model header / checksum */
+  if (e >= 2U && e <= 6U) return 2;                  /* Sensor I2C / start */
+  if (e == 7U || e == 9U || e == 20U || webcam_diag.camera_errors ||
+      webcam_diag.dcmipp_error) return 3;            /* CSI / DCMIPP */
+  if (e == 25U || webcam_diag.dma_error) return 6;   /* HPDMA */
+  if (e == 10U || e == 24U || webcam_diag.usb_errors) return 5; /* USB */
+  if (pipeline_diag.model_status < 0) return 4;       /* Inference */
+  return 8;                                          /* Other initialization */
+}
+
+static void App_ErrorDelay(uint32_t ms)
+{
+  while (ms--) {
+    while ((SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk) == 0U) {}
+  }
+}
 
 /* USER CODE END 4 */
+
+ /* MPU Configuration */
+
+void MPU_Config(void)
+{
+  MPU_Region_InitTypeDef MPU_InitStruct = {0};
+  MPU_Attributes_InitTypeDef MPU_AttributesInit = {0};
+  uint32_t primask_bit = __get_PRIMASK();
+  __disable_irq();
+
+  /* Disables the MPU */
+  HAL_MPU_Disable();
+
+  /** Initializes and configures the Region 0 and the memory to be protected
+  */
+  MPU_InitStruct.Enable = MPU_REGION_ENABLE;
+  MPU_InitStruct.Number = MPU_REGION_NUMBER0;
+  MPU_InitStruct.BaseAddress = 0x34064000;
+  MPU_InitStruct.LimitAddress = 0x340AFFFF;
+  MPU_InitStruct.AttributesIndex = MPU_ATTRIBUTES_NUMBER1;
+  MPU_InitStruct.AccessPermission = MPU_REGION_PRIV_RW;
+  MPU_InitStruct.DisableExec = MPU_INSTRUCTION_ACCESS_DISABLE;
+  MPU_InitStruct.DisablePrivExec = MPU_PRIV_INSTRUCTION_ACCESS_DISABLE;
+  MPU_InitStruct.IsShareable = MPU_ACCESS_NOT_SHAREABLE;
+
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /** Initializes and configures the Region 1 and the memory to be protected
+  */
+  MPU_InitStruct.Number = MPU_REGION_NUMBER1;
+  MPU_InitStruct.BaseAddress = 0x340B0000;
+  MPU_InitStruct.LimitAddress = 0x340FFFFF;
+  MPU_InitStruct.AttributesIndex = MPU_ATTRIBUTES_NUMBER0;
+
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /** Initializes and configures the Region 2 and the memory to be protected
+  */
+  MPU_InitStruct.Number = MPU_REGION_NUMBER2;
+  MPU_InitStruct.BaseAddress = 0x34100000;
+  MPU_InitStruct.LimitAddress = 0x34177FFF;
+
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /** Initializes and configures the Region 3 and the memory to be protected
+  */
+  MPU_InitStruct.Number = MPU_REGION_NUMBER3;
+  MPU_InitStruct.BaseAddress = 0x34178000;
+  MPU_InitStruct.LimitAddress = 0x3417FFFF;
+  MPU_InitStruct.AttributesIndex = MPU_ATTRIBUTES_NUMBER1;
+
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /** Initializes and configures the Region 4 and the memory to be protected
+  */
+  MPU_InitStruct.Number = MPU_REGION_NUMBER4;
+  MPU_InitStruct.BaseAddress = 0x34200000;
+  MPU_InitStruct.LimitAddress = 0x3434FFFF;
+  MPU_InitStruct.AttributesIndex = MPU_ATTRIBUTES_NUMBER0;
+
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /** Initializes and configures the Region 5 and the memory to be protected
+  */
+  MPU_InitStruct.Number = MPU_REGION_NUMBER5;
+  MPU_InitStruct.BaseAddress = 0x34350000;
+  MPU_InitStruct.LimitAddress = 0x343BFFFF;
+  MPU_InitStruct.AttributesIndex = MPU_ATTRIBUTES_NUMBER1;
+
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /** Initializes and configures the Region 6 and the memory to be protected
+  */
+  MPU_InitStruct.Number = MPU_REGION_NUMBER6;
+  MPU_InitStruct.BaseAddress = 0x71000000;
+  MPU_InitStruct.LimitAddress = 0x717FFFFF;
+  MPU_InitStruct.AccessPermission = MPU_REGION_PRIV_RO;
+
+  HAL_MPU_ConfigRegion(&MPU_InitStruct);
+
+  /** Initializes and configures the Attribute 0 and the memory to be protected
+  */
+  MPU_AttributesInit.Number = MPU_ATTRIBUTES_NUMBER0;
+  MPU_AttributesInit.Attributes = INNER_OUTER(MPU_NOT_CACHEABLE);
+
+  HAL_MPU_ConfigMemoryAttributes(&MPU_AttributesInit);
+
+  /** Initializes and configures the Attribute 1 and the memory to be protected
+  */
+  MPU_AttributesInit.Number = MPU_ATTRIBUTES_NUMBER1;
+  MPU_AttributesInit.Attributes = INNER_OUTER(MPU_WRITE_BACK|MPU_NON_TRANSIENT
+                              |MPU_RW_ALLOCATE);
+
+  HAL_MPU_ConfigMemoryAttributes(&MPU_AttributesInit);
+  /* Enables the MPU */
+  HAL_MPU_Enable(MPU_PRIVILEGED_DEFAULT);
+
+  /* Exit critical section to lock the system and avoid any issue around MPU mechanism */
+  __set_PRIMASK(primask_bit);
+
+}
 
 /**
   * @brief  This function is executed in case of error occurrence.
@@ -343,8 +481,21 @@ void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
   __disable_irq();
+  const unsigned pulses = App_ErrorPulses();
   Led_Set(1,0,0);
-  for (;;) __WFI();
+  SysTick->CTRL = 0;
+  SysTick->LOAD = SystemCoreClock / 1000U - 1U;
+  SysTick->VAL = 0;
+  SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk;
+  for (;;) {
+    for (unsigned i=0; i<pulses; ++i) {
+      Led_Set(1,0,0);
+      App_ErrorDelay(220);
+      Led_Set(0,0,0);
+      App_ErrorDelay(220);
+    }
+    App_ErrorDelay(1600);
+  }
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT

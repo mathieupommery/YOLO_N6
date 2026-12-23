@@ -116,9 +116,9 @@ uint32_t extmemloader_Init()
 
   MX_HPDMA1_Init();
 
-  MX_XSPI1_Init();
-
   MX_XSPIM_Init();
+
+  MX_XSPI2_Init();
 
   MX_EXTMEM_MANAGER_Init();
 

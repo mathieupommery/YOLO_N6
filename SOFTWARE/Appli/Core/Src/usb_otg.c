@@ -32,6 +32,9 @@ void MX_USB1_OTG_HS_PCD_Init(void)
 {
 
   /* USER CODE BEGIN USB1_OTG_HS_Init 0 */
+#if !CAMERA_ENABLE_USB
+  return;
+#endif
 
   /* USER CODE END USB1_OTG_HS_Init 0 */
 
